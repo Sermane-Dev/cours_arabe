@@ -89,6 +89,13 @@
     .son .g { font-family: 'Noto Naskh Arabic', serif; font-size: 58px; line-height: 1.4; color: var(--orange); }
     .son .n { font-size: 14px; font-weight: 800; direction: ltr; }
     .son p { font-size: 11.5px; color: #475569; margin: 4px 0 8px; direction: ltr; line-height: 1.4; }
+    .mots-titre { font-size: 15px; margin: 18px 0 8px; }
+    .mots-paires { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+    .paire { background: #fff; border: 2px solid var(--bord); border-radius: 14px; padding: 6px; display: flex; gap: 6px; direction: rtl; }
+    .paire button { flex: 1; min-width: 0; font-family: 'Noto Naskh Arabic', serif; font-size: 24px; line-height: 1.6; border: 1.5px solid var(--bord); background: #f8fafc; border-radius: 10px; }
+    .paire button small { display: block; font-family: system-ui, sans-serif; font-size: 10.5px; line-height: 1.2; color: #64748b; direction: ltr; padding-bottom: 4px; }
+    .paire .hl, .answer .hl { color: var(--orange); }
+    .consigne { font-size: 14px; font-weight: 700; color: #334155; margin-bottom: 6px; }
     .son .syl { display: flex; gap: 6px; justify-content: center; }
     .son .syl button { font-family: 'Noto Naskh Arabic', serif; font-size: 26px; border: 1.5px solid var(--bord); background: #f8fafc; border-radius: 10px; width: 52px; line-height: 1.5; }
     .son .syl button.playing { background: var(--vert-c); border-color: var(--vert); }
@@ -181,15 +188,19 @@
     <div class="hint">💡 <b>Les sons de la gorge :</b> <span class="ar" style="font-size: 18px;">ء ع ح ه</span>. Ils se ressemblent, mais chacun sort d'un endroit différent. Écoute-les d'abord, puis entraîne-toi à les reconnaître et à les écrire.</div>
     <div class="subtabs">
       <button class="subtab on" data-sub="s-ecouter">1. Écouter et comparer</button>
-      <button class="subtab" data-sub="s-reco">2. Qu'est-ce que tu entends ?</button>
-      <button class="subtab" data-sub="s-dictee">3. Dictée</button>
+      <button class="subtab" data-sub="s-syl" data-quiz="syl">2. Syllabes</button>
+      <button class="subtab" data-sub="s-mot" data-quiz="mot">3. Mots</button>
+      <button class="subtab" data-sub="s-dictee">4. Dictée</button>
     </div>
 
     <div id="s-ecouter">
       <div class="sons" id="sons"></div>
+      <h3 class="mots-titre">Les 20 mots, par paires qui se ressemblent</h3>
+      <div class="mots-paires" id="mots-paires"></div>
     </div>
 
     <div id="s-reco" class="hidden card quiz">
+      <div class="consigne" id="q-consigne"></div>
       <div class="score" id="q-score"></div>
       <button class="big-play" id="q-play">🔊 Écouter</button>
       <div class="choices" id="q-choices"></div>
@@ -655,8 +666,10 @@ let sousVue = 's-ecouter';
 document.querySelectorAll('.subtab').forEach(t => t.onclick = () => {
   sousVue = t.dataset.sub;
   document.querySelectorAll('.subtab').forEach(x => x.classList.toggle('on', x === t));
-  ['s-ecouter', 's-reco', 's-dictee'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== sousVue));
-  if (sousVue === 's-reco' && !Q.items.length) quizDemarrer();
+  const quiz = t.dataset.quiz;
+  ['s-ecouter', 's-dictee'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== sousVue));
+  document.getElementById('s-reco').classList.toggle('hidden', !quiz);
+  if (quiz && (Q.type !== quiz || !Q.items.length)) { Q.type = quiz; quizDemarrer(); }
   if (sousVue === 's-dictee') { dict.dimensionner(); if (!D.mot) dicteeSuivante(); }
 });
 
@@ -665,20 +678,34 @@ document.getElementById('sons').innerHTML = SONS.map((s, i) => `
   <div class="son"><div class="g">${s.l}</div><div class="n">${s.n}</div><p>${s.d}</p>
   <div class="syl">${s.syl.map((t, j) => `<button data-t="${t}" data-id="sons/${pad(i * 3 + j + 1)}">${t}</button>`).join('')}</div></div>`).join('');
 document.querySelectorAll('.son .syl button').forEach(b => b.onclick = () => jouer(b.dataset.t, b, b.dataset.id));
+const MOTS = ITEMS.filter(it => it.sens !== 'syllabe');
+document.getElementById('mots-paires').innerHTML = [...Array(MOTS.length / 2).keys()].map(k => `<div class="paire">${[MOTS[2 * k], MOTS[2 * k + 1]].map(it => `<button data-t="${it.txt}" data-id="${it.id}">${surligner(it.txt, it.cible)}<small>${it.sens}</small></button>`).join('')}</div>`).join('');
+document.querySelectorAll('.paire button').forEach(b => b.onclick = () => jouer(b.dataset.t, b, b.dataset.id));
 
 // 2. Qu'est-ce que tu entends ? — 10 questions, plus souvent sur les sons ratés
-const Q = { items: [], i: 0, score: 0, repondu: false };
+const Q = { type: 'syl', items: [], i: 0, score: 0, repondu: false };
 function poids(it) { const e = P.reco[it.cible] || 0; return 1 + e; }
-function tirer(n) {
-  const sac = []; ITEMS.forEach(it => { for (let k = 0; k < poids(it); k++) sac.push(it); });
-  const res = [];
-  while (res.length < n) { const it = sac[Math.floor(Math.random() * sac.length)]; if (!res.length || res[res.length - 1] !== it) res.push(it); }
+// 10 éléments tous différents, tirés au hasard ; les sons ratés ont plus de chances de sortir
+function tirer(liste, n) {
+  const reste = liste.slice(), res = [];
+  while (res.length < n && reste.length) {
+    const total = reste.reduce((t, it) => t + poids(it), 0);
+    let r = Math.random() * total, k = 0;
+    while (r >= poids(reste[k])) { r -= poids(reste[k]); k++; }
+    res.push(reste.splice(k, 1)[0]);
+  }
   return res;
 }
-function quizDemarrer() { Q.items = tirer(10); Q.i = 0; Q.score = 0; quizQuestion(); }
+function quizDemarrer() {
+  const liste = Q.type === 'mot' ? MOTS : ITEMS.filter(it => it.sens === 'syllabe');
+  document.getElementById('q-consigne').innerHTML = Q.type === 'mot'
+    ? 'Écoute le <b>mot</b>. Quelle lettre de la gorge contient-il ?'
+    : 'Écoute la <b>syllabe</b>. Quelle lettre entends-tu ?';
+  Q.items = tirer(liste, 10); Q.i = 0; Q.score = 0; quizQuestion();
+}
 function quizQuestion() {
   Q.repondu = false;
-  document.getElementById('q-score').textContent = `Question ${Q.i + 1} / 10 • Score : ${Q.score}`;
+  document.getElementById('q-score').textContent = `Question ${Q.i + 1} / ${Q.items.length} • Score : ${Q.score}`;
   document.getElementById('q-choices').innerHTML = SONS.map(s => `<button data-l="${s.l}">${s.l}</button>`).join('');
   document.querySelectorAll('#q-choices button').forEach(b => b.onclick = () => quizRepondre(b));
   document.getElementById('q-answer').innerHTML = '';
@@ -699,9 +726,9 @@ function quizRepondre(b) {
   else { P.reco[it.cible] = (P.reco[it.cible] || 0) + 1; const k = it.cible + '>' + b.dataset.l; P.confusions[k] = (P.confusions[k] || 0) + 1; }
   sauver();
   document.getElementById('q-answer').innerHTML = `<div class="w ar">${surligner(it.txt, it.cible)}</div><small>${ok ? '✔ Bravo !' : '✘ C\'était ' + it.cible + '.'} ${it.sens === 'syllabe' ? '' : '— ' + it.sens}</small>`;
-  document.getElementById('q-score').textContent = `Question ${Q.i + 1} / 10 • Score : ${Q.score}`;
-  if (Q.i < 9) document.getElementById('q-next').classList.remove('hidden');
-  else { document.getElementById('q-score').textContent = `Terminé ! Score : ${Q.score} / 10 ${Q.score === 10 ? '🏆' : ''}`; document.getElementById('q-restart').classList.remove('hidden'); }
+  document.getElementById('q-score').textContent = `Question ${Q.i + 1} / ${Q.items.length} • Score : ${Q.score}`;
+  if (Q.i < Q.items.length - 1) document.getElementById('q-next').classList.remove('hidden');
+  else { document.getElementById('q-score').textContent = `Terminé ! Score : ${Q.score} / ${Q.items.length} ${Q.score === Q.items.length ? '🏆' : ''}`; document.getElementById('q-restart').classList.remove('hidden'); }
   afficherStats();
 }
 function afficherStats() {
@@ -717,7 +744,7 @@ const dict = Ardoise(document.getElementById('d-canvas'), document.getElementByI
 dict.taille = 0.42;
 const D = { mot: null, n: 0 };
 function dicteeSuivante() {
-  const mots = ITEMS.filter(it => it.sens !== 'syllabe'), sac = [];
+  const mots = MOTS, sac = [];
   mots.forEach(it => { for (let k = 0; k < poids(it); k++) sac.push(it); });
   let it; do { it = sac[Math.floor(Math.random() * sac.length)]; } while (D.mot && it === D.mot && mots.length > 1);
   D.mot = it; D.n++;
