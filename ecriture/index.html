@@ -728,7 +728,13 @@ function quizRepondre(b) {
   document.getElementById('q-answer').innerHTML = `<div class="w ar">${surligner(it.txt, it.cible)}</div><small>${ok ? '✔ Bravo !' : '✘ C\'était ' + it.cible + '.'} ${it.sens === 'syllabe' ? '' : '— ' + it.sens}</small>`;
   document.getElementById('q-score').textContent = `Question ${Q.i + 1} / ${Q.items.length} • Score : ${Q.score}`;
   if (Q.i < Q.items.length - 1) document.getElementById('q-next').classList.remove('hidden');
-  else { document.getElementById('q-score').textContent = `Terminé ! Score : ${Q.score} / ${Q.items.length} ${Q.score === Q.items.length ? '🏆' : ''}`; document.getElementById('q-restart').classList.remove('hidden'); }
+  else {
+    const n = Q.items.length, note = Q.score / n;
+    const msg = note === 1 ? '🏆 Parfait, bravo !' : note >= 0.8 ? '🎉 Très bien, presque parfait !' : note >= 0.5 ? '👍 Pas mal, recommence pour faire mieux !' : '💪 Continue, réécoute les sons dans « Écouter et comparer ».';
+    document.getElementById('q-score').textContent = `Terminé ! Score : ${Q.score} / ${n} — ${msg}`;
+    document.getElementById('q-restart').classList.remove('hidden');
+    if (note >= 0.8) feteReussite(note === 1);
+  }
   afficherStats();
 }
 function afficherStats() {
@@ -738,6 +744,45 @@ function afficherStats() {
 document.getElementById('q-play').onclick = function () { const it = Q.items[Q.i]; if (it) jouer(it.txt, this, it.id); };
 document.getElementById('q-next').onclick = () => { Q.i++; quizQuestion(); };
 document.getElementById('q-restart').onclick = quizDemarrer;
+
+// Fête de fin de partie : petite fanfare + feu d'artifice (grand pour 10/10, plus petit pour 8 ou 9/10)
+function fanfare(parfait) {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    const ctx = new AC(), t0 = ctx.currentTime + 0.05;
+    const notes = parfait ? [[523, 0, .14], [659, .15, .14], [784, .30, .14], [1047, .45, .7]] : [[523, 0, .15], [784, .17, .5]];
+    notes.forEach(([f, d, l]) => {
+      [1, 2].forEach((h, k) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = k ? 'sine' : 'triangle'; o.frequency.value = f * h;
+        g.gain.setValueAtTime(0, t0 + d); g.gain.linearRampToValueAtTime(k ? .06 : .22, t0 + d + .02);
+        g.gain.exponentialRampToValueAtTime(.001, t0 + d + l);
+        o.connect(g); g.connect(ctx.destination); o.start(t0 + d); o.stop(t0 + d + l + .05);
+      });
+    });
+    setTimeout(() => ctx.close(), 2500);
+  } catch (e) {}
+}
+function feteReussite(parfait) {
+  fanfare(parfait);
+  const cv = document.createElement('canvas');
+  cv.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999';
+  document.body.appendChild(cv);
+  const dpr = window.devicePixelRatio || 1, W = innerWidth, H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const couleurs = ['#f97316', '#facc15', '#22c55e', '#0ea5e9', '#a855f7', '#ec4899', '#ef4444'];
+  const parts = [];
+  const bouquet = (x, y, nb) => { for (let i = 0; i < nb; i++) { const a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 5; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: couleurs[i % couleurs.length], r: 2.5 + Math.random() * 3, vie: 1 }); } };
+  const tirs = parfait ? 6 : 3;
+  for (let k = 0; k < tirs; k++) setTimeout(() => bouquet(W * (0.2 + Math.random() * 0.6), H * (0.2 + Math.random() * 0.35), parfait ? 70 : 50), k * 280);
+  const debut = performance.now(), duree = parfait ? 3600 : 2600;
+  (function anim(t) {
+    g.clearRect(0, 0, W, H);
+    parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.09; p.vx *= 0.985; p.vie -= 0.011;
+      if (p.vie > 0) { g.globalAlpha = p.vie; g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); } });
+    if (t - debut < duree) requestAnimationFrame(anim); else cv.remove();
+  })(debut);
+}
 
 // 3. Dictée — mots des sons difficiles, plus souvent ceux des sons ratés
 const dict = Ardoise(document.getElementById('d-canvas'), document.getElementById('d-box'));
