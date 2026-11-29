@@ -111,6 +111,9 @@
     .answer .w .hl { color: var(--orange); }
     .answer small { display: block; font-size: 13px; color: #475569; }
     .score { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
+    .reset-zone { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; margin-top: 16px; font-size: 13px; color: #475569; }
+    .reset { border: 1.5px dashed #cbd5e1; background: transparent; color: #64748b; border-radius: 9999px; padding: 7px 14px; font-size: 12.5px; font-weight: 700; }
+    .reset.confirmer { border-style: solid; border-color: #dc2626; background: #fef2f2; color: #b91c1c; }
     .stats { margin-top: 14px; font-size: 12.5px; color: #475569; }
     .stats span { display: inline-block; background: #fef2f2; border: 1px solid #fecaca; border-radius: 9999px; padding: 2px 10px; margin: 3px; font-weight: 700; color: #991b1b; }
     .stats .ar { font-size: 18px; }
@@ -151,6 +154,7 @@
   <section id="v-lettres">
     <div class="hint">💡 <b>Module 1 : les 28 lettres seules.</b> Choisis une lettre. Pour chacune : <b>1. Repasser</b> sur les pointillés → <b>2. Copier</b> le modèle → <b>3. Écrire seul</b> après l'avoir écoutée → <b>📓 Cahier</b> : une page de lignes pour l'écrire plusieurs fois. On écrit toujours <b>de droite à gauche</b>.</div>
     <div class="letters" id="grid"></div>
+    <div class="reset-zone"><span id="bilan-lettres"></span><button class="reset" id="reset-lettres">🔄 Tout réinitialiser (les 28 lettres)</button></div>
   </section>
 
   <section id="v-exercice" class="hidden">
@@ -181,6 +185,7 @@
       <button id="ex-save">📷 Enregistrer mon travail</button>
       <button id="ex-print">🖨️ Imprimer la feuille</button>
     </div>
+    <div class="reset-zone"><button class="reset" id="reset-lettre">🔄 Recommencer cette lettre à zéro</button></div>
   </section>
 
   <!-- ===================== ATELIER : SONS DIFFICILES ===================== -->
@@ -207,6 +212,7 @@
       <div class="answer" id="q-answer"></div>
       <div class="actions"><button class="primary hidden" id="q-next">Suivant →</button><button class="hidden" id="q-restart">🔄 Recommencer</button></div>
       <div class="stats" id="q-stats"></div>
+      <div class="reset-zone"><button class="reset" id="reset-sons">🔄 Effacer mes résultats des sons difficiles</button></div>
     </div>
 
     <div id="s-dictee" class="hidden card quiz">
@@ -539,7 +545,26 @@ function grille() {
     return `<button class="lbtn ${tout ? 'done' : ''}" data-i="${i}"><span class="g">${L[0]}</span><span class="n">${L[1]}</span><span class="dots">${d}</span></button>`;
   }).join('');
   document.querySelectorAll('.lbtn').forEach(b => b.onclick = () => ouvrir(+b.dataset.i));
+  const finies = LETTRES.filter(L => [1, 2, 3].every(n => niveauFait(L[0], n))).length;
+  document.getElementById('bilan-lettres').textContent = `Lettres terminées : ${finies} / 28`;
 }
+
+// Bouton de remise à zéro en 2 temps : 1er appui = demande de confirmation, 2e appui (dans les 5 s) = on efface
+function boutonReset(id, question, action) {
+  const b = document.getElementById(id), texte = b.textContent; let minuteur = null;
+  b.onclick = () => {
+    if (!b.classList.contains('confirmer')) {
+      b.classList.add('confirmer'); b.textContent = question;
+      minuteur = setTimeout(() => { b.classList.remove('confirmer'); b.textContent = texte; }, 5000);
+      return;
+    }
+    clearTimeout(minuteur); b.classList.remove('confirmer'); b.textContent = '✔ C\'est fait';
+    action(); sauver();
+    setTimeout(() => { b.textContent = texte; }, 1800);
+  };
+}
+boutonReset('reset-lettres', '⚠️ Sûr ? Touche encore pour tout effacer', () => { P.lettres = {}; grille(); });
+boutonReset('reset-lettre', '⚠️ Sûr ? Touche encore pour effacer cette lettre', () => { delete P.lettres[LETTRES[iL][0]]; niveau(1); });
 
 const ard = Ardoise(document.getElementById('ex-canvas'), document.getElementById('ex-box'));
 let iL = 0, niv = 1;
@@ -744,6 +769,7 @@ function afficherStats() {
 document.getElementById('q-play').onclick = function () { const it = Q.items[Q.i]; if (it) jouer(it.txt, this, it.id); };
 document.getElementById('q-next').onclick = () => { Q.i++; quizQuestion(); };
 document.getElementById('q-restart').onclick = quizDemarrer;
+boutonReset('reset-sons', '⚠️ Sûr ? Touche encore pour tout effacer', () => { P.reco = {}; P.confusions = {}; afficherStats(); quizDemarrer(); });
 
 // Fête de fin de partie : petite fanfare + feu d'artifice (grand pour 10/10, plus petit pour 8 ou 9/10)
 function fanfare(parfait) {
