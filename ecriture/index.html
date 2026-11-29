@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Écriture arabe">
+  <meta name="theme-color" content="#0284c7">
+  <title>Atelier d'Écriture Arabe</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --bleu: #0284c7; --bleu-f: #0369a1; --bleu-c: #e0f2fe;
+      --vert: #16a34a; --vert-c: #dcfce7; --rouge: #dc2626; --rouge-c: #fee2e2;
+      --orange: #ea580c; --gris: #64748b; --bord: #e2e8f0; --fond: #f1f5f9; --texte: #0f172a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', sans-serif; background: var(--fond); color: var(--texte); min-height: 100vh; }
+    .ar { font-family: 'Noto Naskh Arabic', serif; direction: rtl; }
+    button { font-family: inherit; cursor: pointer; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 14px 14px 40px; }
+
+    /* En-tête */
+    header { background: linear-gradient(135deg, #0284c7, #0369a1); color: #fff; padding: 14px 16px; border-radius: 0 0 18px 18px; }
+    header .row { max-width: 980px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    header h1 { font-size: 19px; font-weight: 800; }
+    header a { color: #e0f2fe; font-size: 12.5px; font-weight: 600; text-decoration: none; }
+    .tabs { display: flex; gap: 8px; margin: 14px 0; flex-wrap: wrap; }
+    .tab { flex: 1; min-width: 150px; padding: 11px 12px; border-radius: 12px; border: 2px solid var(--bord); background: #fff; font-size: 14.5px; font-weight: 700; color: #334155; }
+    .tab.on { border-color: var(--bleu); background: var(--bleu-c); color: var(--bleu-f); }
+
+    .card { background: #fff; border: 1px solid var(--bord); border-radius: 16px; padding: 14px; }
+    .hint { background: #f8fafc; border-left: 4px solid var(--bleu); border-radius: 0 10px 10px 0; padding: 8px 12px; font-size: 13px; color: #334155; margin-bottom: 12px; line-height: 1.5; }
+
+    /* Grille des lettres */
+    .letters { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; direction: rtl; }
+    .lbtn { background: #fff; border: 2px solid var(--bord); border-radius: 14px; padding: 4px 2px 6px; display: flex; flex-direction: column; align-items: center; }
+    .lbtn .g { font-family: 'Noto Naskh Arabic', serif; font-size: 40px; line-height: 1.5; }
+    .lbtn .n { font-size: 10.5px; color: var(--gris); font-weight: 600; direction: ltr; }
+    .lbtn .dots { display: flex; gap: 3px; margin-top: 3px; direction: ltr; }
+    .lbtn .dots i { width: 8px; height: 8px; border-radius: 50%; background: #e2e8f0; display: block; }
+    .lbtn .dots i.ok { background: var(--vert); }
+    .lbtn.done { border-color: #86efac; background: #f0fdf4; }
+
+    /* Exercice */
+    .ex-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+    .back { border: 1.5px solid var(--bord); background: #fff; border-radius: 10px; padding: 7px 12px; font-size: 13px; font-weight: 700; }
+    .ex-title { display: flex; align-items: center; gap: 10px; flex: 1; }
+    .ex-title .g { font-family: 'Noto Naskh Arabic', serif; font-size: 46px; line-height: 1.2; color: var(--bleu-f); }
+    .ex-title .n { font-size: 17px; font-weight: 800; }
+    .ex-title .n small { display: block; font-size: 12px; color: var(--gris); font-weight: 600; }
+    .audio { border: none; background: var(--bleu); color: #fff; border-radius: 9999px; padding: 9px 16px; font-size: 14px; font-weight: 700; }
+    .audio.playing { background: var(--vert); }
+    .levels { display: flex; gap: 6px; margin-bottom: 10px; }
+    .lvl { flex: 1; border: 2px solid var(--bord); background: #fff; border-radius: 12px; padding: 8px 4px; font-size: 12.5px; font-weight: 700; color: #334155; }
+    .lvl b { display: block; font-size: 15px; }
+    .lvl.on { border-color: var(--bleu); background: var(--bleu-c); color: var(--bleu-f); }
+    .lvl.ok { border-color: #86efac; }
+    .lvl.ok::after { content: ' ✔'; color: var(--vert); }
+    .lvl:disabled { opacity: .45; cursor: not-allowed; }
+    .tip { font-size: 13px; color: #334155; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px; padding: 7px 10px; margin-bottom: 10px; }
+    .tip b { color: var(--orange); }
+
+    .board { display: flex; gap: 10px; align-items: stretch; }
+    .model { width: 150px; flex-shrink: 0; border: 2px dashed #cbd5e1; border-radius: 14px; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .model .g { font-family: 'Noto Naskh Arabic', serif; font-size: 96px; line-height: 1.4; }
+    .model small { font-size: 11px; color: var(--gris); font-weight: 600; }
+    .canvas-box { flex: 1; position: relative; border: 2px solid #cbd5e1; border-radius: 14px; background: #fff; overflow: hidden; touch-action: none; }
+    .canvas-box canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    .canvas-box.word { aspect-ratio: 2.2 / 1; }
+    .canvas-box.letter { aspect-ratio: 1.6 / 1; }
+    .result { min-height: 26px; margin: 8px 0 4px; font-size: 15px; font-weight: 800; text-align: center; }
+    .result.good { color: var(--vert); } .result.mid { color: var(--orange); } .result.bad { color: var(--rouge); }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+    .actions button { border: 1.5px solid var(--bord); background: #fff; border-radius: 12px; padding: 10px 14px; font-size: 13.5px; font-weight: 700; color: #334155; }
+    .actions .primary { background: var(--bleu); border-color: var(--bleu); color: #fff; }
+    .actions .green { background: var(--vert); border-color: var(--vert); color: #fff; }
+
+    /* Sons difficiles */
+    .subtabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .subtab { border: 1.5px solid var(--bord); background: #fff; border-radius: 9999px; padding: 8px 14px; font-size: 13px; font-weight: 700; color: #334155; }
+    .subtab.on { border-color: var(--orange); background: #fff7ed; color: #9a3412; }
+    .sons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; direction: rtl; }
+    .son { background: #fff; border: 2px solid var(--bord); border-radius: 16px; padding: 10px; text-align: center; }
+    .son .g { font-family: 'Noto Naskh Arabic', serif; font-size: 58px; line-height: 1.4; color: var(--orange); }
+    .son .n { font-size: 14px; font-weight: 800; direction: ltr; }
+    .son p { font-size: 11.5px; color: #475569; margin: 4px 0 8px; direction: ltr; line-height: 1.4; }
+    .son .syl { display: flex; gap: 6px; justify-content: center; }
+    .son .syl button { font-family: 'Noto Naskh Arabic', serif; font-size: 26px; border: 1.5px solid var(--bord); background: #f8fafc; border-radius: 10px; width: 52px; line-height: 1.5; }
+    .son .syl button.playing { background: var(--vert-c); border-color: var(--vert); }
+    .quiz { text-align: center; }
+    .quiz .big-play { border: none; background: var(--orange); color: #fff; border-radius: 9999px; padding: 14px 26px; font-size: 17px; font-weight: 800; margin: 6px 0 14px; }
+    .quiz .big-play.playing { background: var(--vert); }
+    .choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; direction: rtl; max-width: 560px; margin: 0 auto; }
+    .choices button { font-family: 'Noto Naskh Arabic', serif; font-size: 54px; line-height: 1.5; border: 2px solid var(--bord); background: #fff; border-radius: 16px; }
+    .choices button.good { border-color: var(--vert); background: var(--vert-c); }
+    .choices button.bad { border-color: var(--rouge); background: var(--rouge-c); }
+    .answer { min-height: 70px; margin-top: 12px; }
+    .answer .w { font-family: 'Noto Naskh Arabic', serif; font-size: 44px; line-height: 1.5; }
+    .answer .w .hl { color: var(--orange); }
+    .answer small { display: block; font-size: 13px; color: #475569; }
+    .score { font-size: 14px; font-weight: 800; margin-bottom: 4px; }
+    .stats { margin-top: 14px; font-size: 12.5px; color: #475569; }
+    .stats span { display: inline-block; background: #fef2f2; border: 1px solid #fecaca; border-radius: 9999px; padding: 2px 10px; margin: 3px; font-weight: 700; color: #991b1b; }
+    .stats .ar { font-size: 18px; }
+
+    footer { text-align: center; font-size: 11.5px; color: #94a3b8; margin-top: 18px; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 700px) {
+      .letters { grid-template-columns: repeat(4, 1fr); }
+      .board { flex-direction: column; }
+      .model { width: 100%; flex-direction: row; gap: 12px; padding: 2px 0; }
+      .model .g { font-size: 64px; }
+      .sons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .canvas-box.letter { aspect-ratio: 1 / 1; }
+      .son .syl button { flex: 1; min-width: 0; width: auto; font-size: 22px; }
+      .son { padding: 8px 6px; }
+      .choices button { font-size: 44px; }
+      .ex-title .g { font-size: 38px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="row">
+    <h1>✍️ Atelier d'Écriture Arabe</h1>
+    <a href="../index.html">← Espace de cours</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab on" data-view="v-lettres">✍️ Écrire les lettres</button>
+    <button class="tab" data-view="v-sons">👂 Sons difficiles</button>
+  </div>
+
+  <!-- ===================== MODULE 1 : LES 28 LETTRES ===================== -->
+  <section id="v-lettres">
+    <div class="hint">💡 <b>Module 1 : les 28 lettres seules.</b> Choisis une lettre. Pour chacune : <b>1. Repasser</b> sur les pointillés → <b>2. Copier</b> le modèle → <b>3. Écrire seul</b> après l'avoir écoutée. On écrit toujours <b>de droite à gauche</b>.</div>
+    <div class="letters" id="grid"></div>
+  </section>
+
+  <section id="v-exercice" class="hidden">
+    <div class="ex-top">
+      <button class="back" id="back">← Lettres</button>
+      <div class="ex-title"><span class="g" id="ex-g"></span><span class="n" id="ex-n"></span></div>
+      <button class="audio" id="ex-audio">🔊 Écouter</button>
+    </div>
+    <div class="levels">
+      <button class="lvl" data-l="1"><b>1</b>Repasser</button>
+      <button class="lvl" data-l="2"><b>2</b>Copier</button>
+      <button class="lvl" data-l="3"><b>3</b>Écrire seul</button>
+    </div>
+    <div class="tip" id="ex-tip"></div>
+    <div class="board">
+      <div class="model" id="ex-model"><span class="g" id="ex-model-g"></span><small>Modèle</small></div>
+      <div class="canvas-box letter" id="ex-box"><canvas id="ex-canvas"></canvas></div>
+    </div>
+    <div class="result" id="ex-result"></div>
+    <div class="actions">
+      <button id="ex-clear">🧽 Effacer</button>
+      <button class="primary" id="ex-check">✔ Vérifier</button>
+      <button id="ex-next">Lettre suivante →</button>
+      <button id="ex-save">📷 Enregistrer mon travail</button>
+      <button id="ex-print">🖨️ Imprimer la feuille</button>
+    </div>
+  </section>
+
+  <!-- ===================== ATELIER : SONS DIFFICILES ===================== -->
+  <section id="v-sons" class="hidden">
+    <div class="hint">💡 <b>Les sons de la gorge :</b> <span class="ar" style="font-size: 18px;">ء ع ح ه</span>. Ils se ressemblent, mais chacun sort d'un endroit différent. Écoute-les d'abord, puis entraîne-toi à les reconnaître et à les écrire.</div>
+    <div class="subtabs">
+      <button class="subtab on" data-sub="s-ecouter">1. Écouter et comparer</button>
+      <button class="subtab" data-sub="s-reco">2. Qu'est-ce que tu entends ?</button>
+      <button class="subtab" data-sub="s-dictee">3. Dictée</button>
+    </div>
+
+    <div id="s-ecouter">
+      <div class="sons" id="sons"></div>
+    </div>
+
+    <div id="s-reco" class="hidden card quiz">
+      <div class="score" id="q-score"></div>
+      <button class="big-play" id="q-play">🔊 Écouter</button>
+      <div class="choices" id="q-choices"></div>
+      <div class="answer" id="q-answer"></div>
+      <div class="actions"><button class="primary hidden" id="q-next">Suivant →</button><button class="hidden" id="q-restart">🔄 Recommencer</button></div>
+      <div class="stats" id="q-stats"></div>
+    </div>
+
+    <div id="s-dictee" class="hidden card quiz">
+      <div class="score" id="d-score">Écoute le mot, écris-le, puis vérifie.</div>
+      <button class="big-play" id="d-play">🔊 Écouter le mot</button>
+      <div class="canvas-box word" id="d-box"><canvas id="d-canvas"></canvas></div>
+      <div class="answer" id="d-answer"></div>
+      <div class="actions">
+        <button id="d-clear">🧽 Effacer</button>
+        <button class="primary" id="d-check">✔ Vérifier</button>
+        <button id="d-next">Mot suivant →</button>
+        <button id="d-save">📷 Enregistrer mon travail</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>Accompagnement pédagogique individuel • Atelier d'écriture — version 1</footer>
+</div>
+
+
+<script>
+/* =====================================================================
+   DONNÉES
+   ===================================================================== */
+// [lettre, nom affiché, nom arabe (audio de secours), conseil de tracé]
+const LETTRES = [
+  ['ا', 'Alif', 'أَلِف', "Un seul trait : commence <b>en haut</b> et descends tout droit jusqu'à la ligne."],
+  ['ب', 'Bâ', 'بَاء', "Commence <b>en haut à droite</b> par un petit crochet, glisse vers la <b>gauche</b> sur la ligne et remonte un peu. Puis <b>1 point dessous</b>."],
+  ['ت', 'Tâ', 'تَاء', "Même corps que le Bâ : de <b>droite à gauche</b> sur la ligne. Puis <b>2 points dessus</b>."],
+  ['ث', 'Thâ', 'ثَاء', "Même corps que le Bâ. Puis <b>3 points dessus</b>."],
+  ['ج', 'Jîm', 'جِيم', "Commence <b>en haut</b> par le petit trait vers la <b>gauche</b>, redescends en biais vers la droite puis fais la grande courbe <b>sous la ligne</b>. Puis <b>1 point au milieu</b>."],
+  ['ح', 'Ḥâ', 'حَاء', "Comme le Jîm, <b>sans point</b>."],
+  ['خ', 'Khâ', 'خَاء', "Comme le Jîm, avec <b>1 point dessus</b>."],
+  ['د', 'Dâl', 'دَال', "Commence <b>en haut</b>, descends en biais, puis glisse vers la <b>gauche</b> sur la ligne. Le Dâl reste petit."],
+  ['ذ', 'Dhâl', 'ذَال', "Comme le Dâl, avec <b>1 point dessus</b>."],
+  ['ر', 'Râ', 'رَاء', "Commence <b>sur la ligne</b> et descends en courbe vers la <b>gauche</b>, <b>sous la ligne</b>."],
+  ['ز', 'Zây', 'زَاي', "Comme le Râ, avec <b>1 point dessus</b>."],
+  ['س', 'Sîn', 'سِين', "Fais <b>3 petites dents</b> de droite à gauche, puis la grande courbe <b>sous la ligne</b>."],
+  ['ش', 'Shîn', 'شِين', "Comme le Sîn. Puis <b>3 points dessus</b>."],
+  ['ص', 'Ṣâd', 'صَاد', "Fais d'abord la <b>boucle couchée</b> (de droite à gauche puis retour), une petite dent, puis la grande courbe <b>sous la ligne</b>."],
+  ['ض', 'Ḍâd', 'ضَاد', "Comme le Ṣâd, avec <b>1 point dessus</b>."],
+  ['ط', 'Ṭâ', 'طَاء', "Fais d'abord la <b>boucle couchée</b> sur la ligne, puis ajoute le <b>trait droit</b> de haut en bas."],
+  ['ظ', 'Ẓâ', 'ظَاء', "Comme le Ṭâ, avec <b>1 point dessus</b>."],
+  ['ع', 'ʿAyn', 'عَيْن', "Commence <b>en haut à droite</b> par la petite tête ouverte, puis descends dans la grande courbe <b>sous la ligne</b>."],
+  ['غ', 'Ghayn', 'غَيْن', "Comme le ʿAyn, avec <b>1 point dessus</b>."],
+  ['ف', 'Fâ', 'فَاء', "Fais d'abord la <b>petite boucle</b> à droite, puis le trait vers la <b>gauche</b> sur la ligne. Puis <b>1 point dessus</b>."],
+  ['ق', 'Qâf', 'قَاف', "Fais la <b>petite boucle</b>, puis la courbe ronde qui descend <b>sous la ligne</b>. Puis <b>2 points dessus</b>."],
+  ['ك', 'Kâf', 'كَاف', "Commence par le <b>trait du haut</b> qui descend, puis glisse vers la <b>gauche</b> sur la ligne. Ajoute le petit signe à l'intérieur."],
+  ['ل', 'Lâm', 'لَام', "Commence <b>en haut</b>, descends tout droit, puis fais la courbe <b>sous la ligne</b> qui remonte à gauche."],
+  ['م', 'Mîm', 'مِيم', "Fais d'abord la <b>petite tête ronde</b> sur la ligne, puis la queue qui descend <b>sous la ligne</b>."],
+  ['ن', 'Nûn', 'نُون', "Fais la <b>courbe ronde</b> qui descend un peu sous la ligne et remonte à gauche. Puis <b>1 point dessus</b>."],
+  ['ه', 'Hâ', 'هَاء', "Une <b>boucle ronde</b> fermée, posée sur la ligne."],
+  ['و', 'Wâw', 'وَاو', "Fais d'abord la <b>petite tête ronde</b>, puis la queue qui descend vers la gauche <b>sous la ligne</b>."],
+  ['ي', 'Yâ', 'يَاء', "Commence en haut à droite, fais la courbe puis le grand bol <b>sous la ligne</b>. Puis <b>2 points dessous</b>."]
+];
+
+// Sons difficiles : syllabes (audio sons/01 à 12) et mots (audio sons/13 à 32)
+const SONS = [
+  { l: 'ء', n: 'Hamza', d: "Un <b>arrêt net</b> au fond de la gorge, comme un petit « coup ».", syl: ['أَ', 'إِ', 'أُ'] },
+  { l: 'ع', n: 'ʿAyn', d: "Un son <b>serré</b> au milieu de la gorge, la voix vibre.", syl: ['عَ', 'عِ', 'عُ'] },
+  { l: 'ح', n: 'Ḥâ', d: "Un <b>souffle serré</b> au milieu de la gorge, sans voix.", syl: ['حَ', 'حِ', 'حُ'] },
+  { l: 'ه', n: 'Hâ', d: "Un <b>souffle léger</b> qui vient du fond, comme une buée sur une vitre.", syl: ['هَ', 'هِ', 'هُ'] }
+];
+// [mot, lettre visée, sens, index de la lettre visée dans le mot (pour la surligner)]
+const MOTS_SONS = [
+  ['أَمَلٌ', 'ء', 'un espoir'], ['عَمَلٌ', 'ع', 'un travail'],
+  ['أَلَمٌ', 'ء', 'une douleur'], ['عَلَمٌ', 'ع', 'un drapeau'],
+  ['أَيْنَ', 'ء', 'où ?'], ['عَيْنٌ', 'ع', 'un œil'],
+  ['أُمٌّ', 'ء', 'une mère'], ['عَمٌّ', 'ع', 'un oncle'],
+  ['سَأَلَ', 'ء', 'il a demandé'], ['سَعَلَ', 'ع', 'il a toussé'],
+  ['حَلَّ', 'ح', 'il a résolu'], ['هَلَّ', 'ه', 'il est apparu (le croissant)'],
+  ['نَحْلٌ', 'ح', 'des abeilles'], ['نَهْرٌ', 'ه', 'une rivière'],
+  ['بَحْرٌ', 'ح', 'une mer'], ['سَهُلَ', 'ه', 'il est devenu facile'],
+  ['حَزِينٌ', 'ح', 'triste'], ['هَوَاءٌ', 'ه', 'un air'],
+  ['بَعِيدٌ', 'ع', 'loin'], ['فَهِمَ', 'ه', 'il a compris']
+];
+// Toutes les questions de l'exercice « Qu'est-ce que tu entends ? »
+const ITEMS = [];
+SONS.forEach((s, i) => s.syl.forEach((t, j) => ITEMS.push({ txt: t, cible: s.l, sens: 'syllabe', id: 'sons/' + pad(i * 3 + j + 1) })));
+MOTS_SONS.forEach((m, k) => ITEMS.push({ txt: m[0], cible: m[1], sens: m[2], id: 'sons/' + pad(13 + k) }));
+
+function pad(n) { return String(n).padStart(2, '0'); }
+
+/* =====================================================================
+   PROGRESSION (mémorisée sur cet appareil)
+   ===================================================================== */
+const CLE = 'atelier-ecriture-v1';
+let P = { lettres: {}, confusions: {}, reco: {} };
+try { const s = localStorage.getItem(CLE); if (s) P = Object.assign(P, JSON.parse(s)); } catch (e) {}
+function sauver() { try { localStorage.setItem(CLE, JSON.stringify(P)); } catch (e) {} }
+function niveauFait(l, n) { return !!(P.lettres[l] && P.lettres[l][n]); }
+function marquer(l, n) { P.lettres[l] = P.lettres[l] || {}; P.lettres[l][n] = true; sauver(); }
+
+/* =====================================================================
+   AUDIO : l'enregistrement du professeur, sinon la voix du téléphone
+   ===================================================================== */
+const DOSSIER = '../audio/ecriture/';
+const absents = {};
+let lecteur = null, synth = window.speechSynthesis, voixAr = null;
+function chargerVoix() { if (synth) voixAr = synth.getVoices().find(v => v.lang.startsWith('ar')) || null; }
+if (synth) { if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = chargerVoix; chargerVoix(); }
+function fin(el) { if (el) el.classList.remove('playing'); }
+function synthese(txt, el) {
+  if (!synth) { fin(el); return; }
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(txt); u.lang = 'ar-SA'; u.rate = 0.8;
+  if (voixAr) u.voice = voixAr;
+  u.onend = u.onerror = () => fin(el);
+  synth.speak(u);
+}
+function jouer(txt, el, id) {
+  document.querySelectorAll('.playing').forEach(x => x.classList.remove('playing'));
+  if (lecteur) { lecteur.pause(); lecteur = null; }
+  if (synth) synth.cancel();
+  if (el) el.classList.add('playing');
+  if (!id || absents[id]) { synthese(txt, el); return; }
+  lecteur = new Audio(DOSSIER + id + '.mp3');
+  lecteur.onended = () => fin(el);
+  lecteur.onerror = () => { absents[id] = true; synthese(txt, el); };
+  const p = lecteur.play();
+  if (p && p.catch) p.catch(() => { if (!absents[id]) { absents[id] = true; synthese(txt, el); } });
+}
+
+/* =====================================================================
+   ARDOISE : dessin au doigt / stylet / souris
+   ===================================================================== */
+const FONT = '"Noto Naskh Arabic", serif';
+function Ardoise(canvas, box) {
+  const A = { canvas, box, ctx: canvas.getContext('2d'), traits: [], modele: '', mode: 'vide', taille: 0.55, revele: false };
+  let dessine = false, courant = null;
+
+  function tracer(c, t) { c.beginPath(); t.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); if (t.length === 1) c.lineTo(t[0][0] + 0.1, t[0][1]); c.stroke(); }
+  A.dimensionner = function () {
+    const r = box.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+    A.w = r.width; A.h = r.height; A.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    A.dessiner();
+  };
+  A.ligne = () => A.h * 0.66;
+  A.police = () => Math.round(A.h * A.taille) + 'px ' + FONT;
+
+  A.fond = function () {
+    const c = A.ctx; c.clearRect(0, 0, A.w, A.h);
+    c.strokeStyle = '#cbd5e1'; c.lineWidth = 1.5; c.setLineDash([]);
+    c.beginPath(); c.moveTo(10, A.ligne()); c.lineTo(A.w - 10, A.ligne()); c.stroke();
+    c.strokeStyle = '#e2e8f0'; c.setLineDash([6, 6]);
+    c.beginPath(); c.moveTo(10, A.h * 0.28); c.lineTo(A.w - 10, A.h * 0.28); c.stroke();
+    c.setLineDash([]);
+    c.fillStyle = '#cbd5e1'; c.font = '600 11px Inter, sans-serif'; c.textAlign = 'right';
+    c.fillText('← on écrit de droite à gauche', A.w - 12, A.h - 8);
+  };
+  A.motif = function () {
+    const p = document.createElement('canvas'); p.width = p.height = 7;
+    const q = p.getContext('2d'); q.fillStyle = '#94a3b8'; q.beginPath(); q.arc(3.5, 3.5, 1.6, 0, Math.PI * 2); q.fill();
+    return A.ctx.createPattern(p, 'repeat');
+  };
+  A.texteModele = function (ctx, style) {
+    ctx.save(); ctx.font = A.police(); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.direction = 'rtl';
+    ctx.fillStyle = style; ctx.fillText(A.modele, A.w / 2, A.ligne()); ctx.restore();
+  };
+  A.dessiner = function () {
+    A.fond();
+    if (A.mode === 'pointilles' && A.modele) A.texteModele(A.ctx, A.motif());
+    const c = A.ctx; c.strokeStyle = '#0f172a'; c.lineCap = 'round'; c.lineJoin = 'round';
+    c.lineWidth = Math.max(6, A.h * 0.035);
+    A.traits.forEach(t => tracer(c, t));
+    if (A.revele && A.modele) A.texteModele(A.ctx, 'rgba(22, 163, 74, 0.35)');
+  };
+  A.effacer = function () { A.traits = []; A.revele = false; A.dessiner(); };
+  function pos(e) { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  canvas.addEventListener('pointerdown', e => { e.preventDefault(); canvas.setPointerCapture(e.pointerId); dessine = true; A.revele = false; courant = [pos(e)]; A.traits.push(courant); A.dessiner(); if (A.onTrace) A.onTrace(); });
+  canvas.addEventListener('pointermove', e => { if (!dessine) return; e.preventDefault(); courant.push(pos(e)); A.dessiner(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => canvas.addEventListener(t, () => { dessine = false; }));
+
+  // Score : part du modèle recouverte par l'encre, et part de l'encre restée sur le modèle
+  A.score = function () {
+    if (!A.traits.length || !A.modele) return null;
+    const W = 200, H = Math.round(200 * A.h / A.w), k = W / A.w;
+    const m = document.createElement('canvas'); m.width = W; m.height = H;
+    const mc = m.getContext('2d'); mc.scale(k, k); A.texteModele(mc, '#000');
+    const d = document.createElement('canvas'); d.width = W; d.height = H;
+    const dc = d.getContext('2d'); dc.scale(k, k); dc.strokeStyle = '#000'; dc.lineCap = 'round'; dc.lineJoin = 'round';
+    const ep = Math.max(6, A.h * 0.035);
+    // encre élargie (tolérance) pour mesurer la couverture du modèle
+    dc.lineWidth = ep * 2.6;
+    A.traits.forEach(t => tracer(dc, t));
+    const md = mc.getImageData(0, 0, W, H).data, dd = dc.getImageData(0, 0, W, H).data;
+    let mod = 0, couvert = 0;
+    for (let i = 3; i < md.length; i += 4) if (md[i] > 100) { mod++; if (dd[i] > 100) couvert++; }
+    // modèle élargi pour mesurer si l'encre reste sur le modèle
+    const m2 = document.createElement('canvas'); m2.width = W; m2.height = H;
+    const m2c = m2.getContext('2d'); m2c.scale(k, k); m2c.font = A.police(); m2c.textAlign = 'center'; m2c.direction = 'rtl';
+    m2c.lineWidth = ep * 2.6; m2c.strokeStyle = '#000'; m2c.fillStyle = '#000'; m2c.lineJoin = 'round';
+    m2c.fillText(A.modele, A.w / 2, A.ligne()); m2c.strokeText(A.modele, A.w / 2, A.ligne());
+    const e2 = document.createElement('canvas'); e2.width = W; e2.height = H;
+    const ec = e2.getContext('2d'); ec.scale(k, k); ec.strokeStyle = '#000'; ec.lineCap = 'round'; ec.lineJoin = 'round'; ec.lineWidth = ep;
+    A.traits.forEach(t => tracer(ec, t));
+    const m2d = m2c.getImageData(0, 0, W, H).data, ed = ec.getImageData(0, 0, W, H).data;
+    let encre = 0, dedans = 0;
+    for (let i = 3; i < ed.length; i += 4) if (ed[i] > 100) { encre++; if (m2d[i] > 100) dedans++; }
+    if (!mod || !encre) return 0;
+    return Math.round(Math.min(couvert / mod, dedans / encre) * 100);
+  };
+
+  // Image du travail (fond blanc, tracé de l'élève + modèle en vert léger)
+  A.image = function (titre) {
+    const W = Math.round(A.w * 2), H = Math.round(A.h * 2 + 60);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#0f172a'; x.font = '700 26px Inter, sans-serif'; x.fillText(titre, 20, 40);
+    x.drawImage(canvas, 0, 60, W, Math.round(A.h * 2));
+    return c;
+  };
+  window.addEventListener('resize', () => A.dimensionner());
+  return A;
+}
+
+/* =====================================================================
+   NAVIGATION
+   ===================================================================== */
+function montrer(id) {
+  ['v-lettres', 'v-exercice', 'v-sons'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== id));
+  if (id === 'v-exercice') ard.dimensionner();
+  if (id === 'v-sons' && sousVue === 's-dictee') dict.dimensionner();
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+  montrer(t.dataset.view);
+});
+
+/* =====================================================================
+   MODULE 1 : LES LETTRES
+   ===================================================================== */
+function grille() {
+  document.getElementById('grid').innerHTML = LETTRES.map((L, i) => {
+    const d = [1, 2, 3].map(n => `<i class="${niveauFait(L[0], n) ? 'ok' : ''}"></i>`).join('');
+    const tout = [1, 2, 3].every(n => niveauFait(L[0], n));
+    return `<button class="lbtn ${tout ? 'done' : ''}" data-i="${i}"><span class="g">${L[0]}</span><span class="n">${L[1]}</span><span class="dots">${d}</span></button>`;
+  }).join('');
+  document.querySelectorAll('.lbtn').forEach(b => b.onclick = () => ouvrir(+b.dataset.i));
+}
+
+const ard = Ardoise(document.getElementById('ex-canvas'), document.getElementById('ex-box'));
+let iL = 0, niv = 1;
+function ouvrir(i, n) {
+  iL = i; const L = LETTRES[i];
+  niv = n || ([1, 2, 3].find(k => !niveauFait(L[0], k)) || 1);
+  document.getElementById('ex-g').textContent = L[0];
+  document.getElementById('ex-n').innerHTML = `${L[1]}<small>Lettre ${i + 1} / 28</small>`;
+  document.getElementById('ex-model-g').textContent = L[0];
+  document.getElementById('ex-tip').innerHTML = '✏️ <b>Comment tracer :</b> ' + L[3];
+  montrer('v-exercice'); niveau(niv);
+  jouer(L[2], document.getElementById('ex-audio'), 'lettres/' + pad(i + 1));
+}
+function majNiveaux() {
+  const L = LETTRES[iL];
+  document.querySelectorAll('.lvl').forEach(b => {
+    const k = +b.dataset.l;
+    b.classList.toggle('on', k === niv); b.classList.toggle('ok', niveauFait(L[0], k));
+    b.disabled = k > 1 && !niveauFait(L[0], k - 1);
+  });
+}
+function niveau(n) {
+  niv = n; const L = LETTRES[iL];
+  majNiveaux();
+  document.getElementById('ex-model').classList.toggle('hidden', n !== 2);
+  ard.modele = L[0]; ard.mode = n === 1 ? 'pointilles' : 'vide';
+  ard.effacer(); ard.dimensionner();
+  const r = document.getElementById('ex-result'); r.className = 'result';
+  r.textContent = n === 1 ? 'Repasse sur les pointillés.' : n === 2 ? 'Regarde le modèle et écris la lettre sur la ligne.' : 'Écoute la lettre 🔊, écris-la seul, puis vérifie.';
+}
+document.querySelectorAll('.lvl').forEach(b => b.onclick = () => { if (!b.disabled) niveau(+b.dataset.l); });
+document.getElementById('back').onclick = () => { grille(); montrer('v-lettres'); };
+document.getElementById('ex-audio').onclick = function () { const L = LETTRES[iL]; jouer(L[2], this, 'lettres/' + pad(iL + 1)); };
+document.getElementById('ex-clear').onclick = () => { ard.effacer(); document.getElementById('ex-result').textContent = ''; };
+document.getElementById('ex-next').onclick = () => ouvrir((iL + 1) % 28);
+document.getElementById('ex-check').onclick = () => {
+  const r = document.getElementById('ex-result'), L = LETTRES[iL];
+  if (!ard.traits.length) { r.className = 'result bad'; r.textContent = "Écris d'abord la lettre ✏️"; return; }
+  ard.revele = true; ard.dessiner();
+  const s = ard.score(), seuil = niv === 1 ? 60 : 45;
+  const etoiles = s >= 80 ? '⭐⭐⭐' : s >= 60 ? '⭐⭐' : s >= 40 ? '⭐' : '';
+  if (s >= seuil) {
+    r.className = 'result good'; r.textContent = `${etoiles} Bravo ! (${s} %) — Le modèle est en vert : compare.`;
+    marquer(L[0], niv); majNiveaux();
+    if (niv < 3) r.textContent += ' Niveau suivant débloqué 🔓';
+  } else {
+    r.className = 'result ' + (s >= 30 ? 'mid' : 'bad');
+    r.textContent = `${etoiles || '💪'} ${s} % — Regarde le modèle en vert et recommence.`;
+  }
+  ard.revele = true; ard.dessiner();
+};
+
+/* Enregistrer le travail en image (partage sur téléphone, sinon téléchargement) */
+async function enregistrer(A, titre, nom) {
+  const c = A.image(titre);
+  const blob = await new Promise(res => c.toBlob(res, 'image/png'));
+  const fichier = new File([blob], nom, { type: 'image/png' });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [fichier] })) { await navigator.share({ files: [fichier], title: titre }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nom; document.body.appendChild(a); a.click(); a.remove();
+}
+document.getElementById('ex-save').onclick = () => {
+  const L = LETTRES[iL];
+  enregistrer(ard, `Écriture — ${L[1]} (${L[0]}) — niveau ${niv}`, `ecriture-${pad(iL + 1)}-${L[1]}-niveau${niv}.png`);
+};
+
+/* Feuille à imprimer pour le cahier : ouverte dans une nouvelle fenêtre, prête à imprimer */
+function feuille(L) {
+  const glyphes = (n, cls) => `<div class="row ${cls}">${Array(n).fill(`<span>${L[0]}</span>`).join('')}</div>`;
+  return `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feuille d'écriture — ${L[1]}</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400&family=Inter:wght@400;700&display=swap');
+@page { size: A4 portrait; margin: 12mm; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Inter', sans-serif; color: #0f172a; background: #fff; padding: 8mm; }
+.head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0284c7; padding-bottom: 4mm; margin-bottom: 4mm; font-size: 14px; }
+.head .g { font-family: 'Noto Naskh Arabic', serif; font-size: 40px; line-height: 1; }
+.row { position: relative; height: 24mm; margin-bottom: 10mm; display: flex; direction: rtl; justify-content: space-around; align-items: flex-end; border-bottom: 1.5px solid #94a3b8; }
+.row::before { content: ''; position: absolute; left: 0; right: 0; top: 30%; border-top: 1px dashed #cbd5e1; }
+.row span { font-family: 'Noto Naskh Arabic', serif; font-size: 74px; line-height: 74px; height: 74px; margin-bottom: -21px; color: transparent; -webkit-text-stroke: 1.3px #94a3b8; position: relative; z-index: 1; }
+.row.modele span:first-child { color: #0f172a; -webkit-text-stroke: 0; }
+.row.vide span { visibility: hidden; }
+.pied { font-size: 11px; color: #475569; margin-top: 4mm; line-height: 1.5; }
+.bouton { display: block; margin: 0 auto 6mm; padding: 10px 18px; border-radius: 10px; border: none; background: #0284c7; color: #fff; font-weight: 700; font-size: 15px; }
+@media print { .bouton { display: none; } body { padding: 0; } }
+</style></head><body>
+<button class="bouton" onclick="window.print()">🖨️ Imprimer</button>
+<div class="head"><span><b>Atelier d'écriture</b> — ${L[1]} &nbsp;•&nbsp; Nom : ....................</span><span class="g">${L[0]}</span></div>
+${glyphes(7, 'modele')}${glyphes(7, '')}${glyphes(7, '')}${glyphes(7, '')}${glyphes(7, 'vide')}${glyphes(7, 'vide')}${glyphes(7, 'vide')}
+<div class="pied">Repasse les lettres en pointillés, puis écris-les seul sur les lignes vides. On écrit de droite à gauche.<br>Conseil : ${L[3].replace(/<[^>]+>/g, '')}</div>
+<script>document.fonts && document.fonts.ready.then(() => setTimeout(() => window.print(), 300));<\/script>
+</body></html>`;
+}
+document.getElementById('ex-print').onclick = () => {
+  const w = window.open('', '_blank');
+  if (!w) { alert("Autorise l'ouverture d'une nouvelle fenêtre pour imprimer la feuille."); return; }
+  w.document.open(); w.document.write(feuille(LETTRES[iL])); w.document.close();
+};
+
+/* =====================================================================
+   ATELIER : SONS DIFFICILES
+   ===================================================================== */
+let sousVue = 's-ecouter';
+document.querySelectorAll('.subtab').forEach(t => t.onclick = () => {
+  sousVue = t.dataset.sub;
+  document.querySelectorAll('.subtab').forEach(x => x.classList.toggle('on', x === t));
+  ['s-ecouter', 's-reco', 's-dictee'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== sousVue));
+  if (sousVue === 's-reco' && !Q.items.length) quizDemarrer();
+  if (sousVue === 's-dictee') { dict.dimensionner(); if (!D.mot) dicteeSuivante(); }
+});
+
+// 1. Écouter et comparer
+document.getElementById('sons').innerHTML = SONS.map((s, i) => `
+  <div class="son"><div class="g">${s.l}</div><div class="n">${s.n}</div><p>${s.d}</p>
+  <div class="syl">${s.syl.map((t, j) => `<button data-t="${t}" data-id="sons/${pad(i * 3 + j + 1)}">${t}</button>`).join('')}</div></div>`).join('');
+document.querySelectorAll('.son .syl button').forEach(b => b.onclick = () => jouer(b.dataset.t, b, b.dataset.id));
+
+// 2. Qu'est-ce que tu entends ? — 10 questions, plus souvent sur les sons ratés
+const Q = { items: [], i: 0, score: 0, repondu: false };
+function poids(it) { const e = P.reco[it.cible] || 0; return 1 + e; }
+function tirer(n) {
+  const sac = []; ITEMS.forEach(it => { for (let k = 0; k < poids(it); k++) sac.push(it); });
+  const res = [];
+  while (res.length < n) { const it = sac[Math.floor(Math.random() * sac.length)]; if (!res.length || res[res.length - 1] !== it) res.push(it); }
+  return res;
+}
+function quizDemarrer() { Q.items = tirer(10); Q.i = 0; Q.score = 0; quizQuestion(); }
+function quizQuestion() {
+  Q.repondu = false;
+  document.getElementById('q-score').textContent = `Question ${Q.i + 1} / 10 • Score : ${Q.score}`;
+  document.getElementById('q-choices').innerHTML = SONS.map(s => `<button data-l="${s.l}">${s.l}</button>`).join('');
+  document.querySelectorAll('#q-choices button').forEach(b => b.onclick = () => quizRepondre(b));
+  document.getElementById('q-answer').innerHTML = '';
+  document.getElementById('q-next').classList.add('hidden'); document.getElementById('q-restart').classList.add('hidden');
+  afficherStats();
+  const it = Q.items[Q.i]; setTimeout(() => jouer(it.txt, document.getElementById('q-play'), it.id), 250);
+}
+function surligner(txt, l) {
+  const formes = l === 'ء' ? ['أ', 'إ', 'ؤ', 'ئ', 'ء'] : [l];
+  return [...txt].map(ch => formes.includes(ch) ? `<span class="hl">${ch}</span>` : ch).join('');
+}
+function quizRepondre(b) {
+  if (Q.repondu) return; Q.repondu = true;
+  const it = Q.items[Q.i], ok = b.dataset.l === it.cible;
+  b.classList.add(ok ? 'good' : 'bad');
+  document.querySelector(`#q-choices button[data-l="${it.cible}"]`).classList.add('good');
+  if (ok) { Q.score++; if (P.reco[it.cible]) P.reco[it.cible] = Math.max(0, P.reco[it.cible] - 1); }
+  else { P.reco[it.cible] = (P.reco[it.cible] || 0) + 1; const k = it.cible + '>' + b.dataset.l; P.confusions[k] = (P.confusions[k] || 0) + 1; }
+  sauver();
+  document.getElementById('q-answer').innerHTML = `<div class="w ar">${surligner(it.txt, it.cible)}</div><small>${ok ? '✔ Bravo !' : '✘ C\'était ' + it.cible + '.'} ${it.sens === 'syllabe' ? '' : '— ' + it.sens}</small>`;
+  document.getElementById('q-score').textContent = `Question ${Q.i + 1} / 10 • Score : ${Q.score}`;
+  if (Q.i < 9) document.getElementById('q-next').classList.remove('hidden');
+  else { document.getElementById('q-score').textContent = `Terminé ! Score : ${Q.score} / 10 ${Q.score === 10 ? '🏆' : ''}`; document.getElementById('q-restart').classList.remove('hidden'); }
+  afficherStats();
+}
+function afficherStats() {
+  const c = Object.entries(P.confusions).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  document.getElementById('q-stats').innerHTML = c.length ? 'Tes confusions les plus fréquentes : ' + c.map(([k, n]) => { const [a, b] = k.split('>'); return `<span><span class="ar">${a}</span> pris pour <span class="ar">${b}</span> × ${n}</span>`; }).join('') : '';
+}
+document.getElementById('q-play').onclick = function () { const it = Q.items[Q.i]; if (it) jouer(it.txt, this, it.id); };
+document.getElementById('q-next').onclick = () => { Q.i++; quizQuestion(); };
+document.getElementById('q-restart').onclick = quizDemarrer;
+
+// 3. Dictée — mots des sons difficiles, plus souvent ceux des sons ratés
+const dict = Ardoise(document.getElementById('d-canvas'), document.getElementById('d-box'));
+dict.taille = 0.42;
+const D = { mot: null, n: 0 };
+function dicteeSuivante() {
+  const mots = ITEMS.filter(it => it.sens !== 'syllabe'), sac = [];
+  mots.forEach(it => { for (let k = 0; k < poids(it); k++) sac.push(it); });
+  let it; do { it = sac[Math.floor(Math.random() * sac.length)]; } while (D.mot && it === D.mot && mots.length > 1);
+  D.mot = it; D.n++;
+  dict.modele = it.txt; dict.mode = 'vide'; dict.effacer(); dict.dimensionner();
+  document.getElementById('d-answer').innerHTML = '';
+  document.getElementById('d-score').textContent = `Mot ${D.n} • Écoute, écris, puis vérifie.`;
+  setTimeout(() => jouer(it.txt, document.getElementById('d-play'), it.id), 250);
+}
+document.getElementById('d-play').onclick = function () { if (D.mot) jouer(D.mot.txt, this, D.mot.id); };
+document.getElementById('d-clear').onclick = () => { dict.effacer(); document.getElementById('d-answer').innerHTML = ''; };
+document.getElementById('d-next').onclick = dicteeSuivante;
+document.getElementById('d-check').onclick = () => {
+  const it = D.mot; if (!it) return;
+  if (!dict.traits.length) { document.getElementById('d-answer').innerHTML = "<small>Écris d'abord le mot ✏️</small>"; return; }
+  dict.revele = true; dict.dessiner();
+  document.getElementById('d-answer').innerHTML = `<div class="w ar">${surligner(it.txt, it.cible)}</div><small>Le mot est en vert sur ton tracé : compare ! — ${it.sens}. La lettre difficile est en orange.</small>`;
+};
+document.getElementById('d-save').onclick = () => { if (D.mot) enregistrer(dict, `Dictée — ${D.mot.sens}`, `dictee-${D.n}.png`); };
+
+/* =====================================================================
+   DÉMARRAGE : attendre la police arabe avant de dessiner sur l'ardoise
+   ===================================================================== */
+grille();
+(document.fonts && document.fonts.load ? document.fonts.load('80px "Noto Naskh Arabic"', 'بَ') : Promise.resolve())
+  .catch(() => {}).then(() => { ard.dimensionner(); dict.dimensionner(); });
+</script>
+</body>
+</html>
