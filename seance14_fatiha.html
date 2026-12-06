@@ -415,7 +415,7 @@
 
       if (!id || absents[id]) { syntheseVocale(text, element); return; }
 
-      lecteur = new Audio(DOSSIER_AUDIO + id + '.mp3');
+      lecteur = new Audio(DOSSIER_AUDIO + id + '.mp3?v=2');  // ?v=2 : force le téléphone à recharger les audios mis à jour
       lecteur.onended = () => finLecture(element);
       lecteur.onerror = () => { absents[id] = true; syntheseVocale(text, element); };
       const p = lecteur.play();
