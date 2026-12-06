@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Synthèse Express — Séance 14 (Exercices généraux et Al-Fâtiḥa)</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap');
+
+    @page { size: A4 portrait; margin: 10mm; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #0f172a; display: flex; flex-direction: column; align-items: center; padding: 20px 0; }
+    .page { width: 210mm; min-height: 297mm; background: #ffffff; padding: 14mm 16mm; margin-bottom: 25px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); display: flex; flex-direction: column; justify-content: space-between; page-break-after: always; position: relative; }
+    .header-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0284c7; padding-bottom: 8px; margin-bottom: 10px; gap: 10px; }
+    .badge-session { background: #e0f2fe; color: #0369a1; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 9999px; display: inline-block; margin-bottom: 4px; }
+    .page-title { font-size: 20px; font-weight: 800; color: #0f172a; letter-spacing: -0.3px; }
+    .header-actions { display: flex; gap: 8px; flex-shrink: 0; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; text-decoration: none; transition: all 0.15s ease; }
+    .btn-outline { background: #ffffff; color: #334155; border: 1px solid #cbd5e1; }
+    .btn-primary { background: #0284c7; color: #ffffff; border: 1px solid #0284c7; }
+    .guide-strip { background: #f8fafc; border-left: 4px solid #0284c7; padding: 7px 12px; font-size: 12px; color: #334155; border-radius: 0 8px 8px 0; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .guide-strip .ar-inline { font-family: 'Amiri', serif; font-size: 16px; }
+    .method-strip { background: #f0fdf4; border: 1.5px solid #bbf7d0; border-radius: 8px; padding: 7px 12px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .method-title { font-size: 12px; font-weight: 800; color: #166534; text-transform: uppercase; }
+    .method-steps { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #14532d; }
+    .step-pill { background: #ffffff; border: 1px solid #86efac; padding: 2px 7px; border-radius: 6px; font-weight: 600; }
+
+    /* Légende des cas particuliers */
+    .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; font-size: 10.5px; }
+    .chip { padding: 2px 9px; border-radius: 9999px; border: 1px solid; font-weight: 600; }
+    .chip.qalqala { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
+    .chip.hams    { background: #faf5ff; border-color: #d8b4fe; color: #6b21a8; }
+    .chip.noun    { background: #f0fdfa; border-color: #5eead4; color: #115e59; }
+    .chip.forte   { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+    .chip.lin     { background: #f8fafc; border-color: #94a3b8; color: #334155; border-style: dashed; }
+    .chip.double  { background: #f1f5f9; border-color: #475569; color: #0f172a; }
+
+    /* Page 1 : lettres */
+    .grid-alphabet { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(7, 1fr); gap: 7px; direction: rtl; flex: 1; margin-bottom: 10px; }
+    .letter-box { border: 1.5px solid #cbd5e1; border-radius: 9px; background: #ffffff; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 3px 6px; text-align: center; cursor: pointer; transition: all 0.15s ease; }
+    .letter-box:hover { border-color: #0284c7; background: #f0f9ff; transform: translateY(-1px); }
+    .letter-box.qalqala { background: #fff7ed; border-color: #fdba74; }
+    .letter-box.hams    { background: #faf5ff; border-color: #d8b4fe; }
+    .letter-box.noun    { background: #f0fdfa; border-color: #5eead4; }
+    .letter-box.forte   { background: #fef2f2; border-color: #fca5a5; }
+    .letter-box.lin     { background: #f8fafc; border-color: #94a3b8; border-style: dashed; }
+    .letter-read { font-family: 'Amiri', serif; font-size: 40px; color: #0284c7; direction: rtl; line-height: 1.3; }
+    .letter-name { font-size: 10.5px; font-weight: 600; color: #64748b; margin-top: 4px; direction: ltr; }
+
+    /* Pages 2 et 3 : mots */
+    .words-board { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(6, 1fr); gap: 8px; direction: rtl; flex: 1; margin-bottom: 10px; }
+    .words-board.defi { grid-template-rows: repeat(4, 1fr); }
+    .word-cell { border: 1.5px solid #e2e8f0; border-radius: 9px; background: #ffffff; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 6px 4px; text-align: center; cursor: pointer; position: relative; transition: all 0.15s ease; user-select: none; }
+    .word-cell:hover { border-color: #0284c7; background: #f0f9ff; transform: translateY(-2px); box-shadow: 0 4px 6px -1px rgba(2, 132, 199, 0.15); }
+    .word-cell.qalqala { border-top: 4px solid #f97316; }
+    .word-cell.hams    { border-top: 4px solid #a855f7; }
+    .word-cell.noun    { border-top: 4px solid #14b8a6; }
+    .word-cell.forte   { border-top: 4px solid #ef4444; }
+    .word-cell.double  { border-top: 4px solid #0f172a; }
+    .word-cell:active, .word-cell.playing, .letter-box.playing { border-color: #16a34a !important; background: #ecfdf5 !important; transform: scale(0.98); }
+    .audio-tag { position: absolute; top: 4px; left: 6px; font-size: 10px; color: #94a3b8; }
+    .src-tag { position: absolute; top: 4px; right: 6px; font-size: 9px; font-weight: 700; color: #7c3aed; background: #f5f3ff; padding: 0 5px; border-radius: 4px; direction: ltr; }
+    .word-cell:hover .audio-tag { color: #0284c7; }
+    .word-ar { font-family: 'Amiri', serif; font-size: 31px; color: #0f172a; line-height: 1.1; margin-bottom: 2px; }
+    .word-parts { font-family: 'Amiri', serif; font-size: 15px; color: #0284c7; direction: rtl; }
+    .word-fr { font-size: 9.5px; color: #64748b; direction: ltr; font-weight: 500; }
+
+    .homework-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 12px; margin-bottom: 8px; font-size: 11px; color: #334155; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .homework-box .ar-inline { font-family: 'Amiri', serif; font-size: 15px; }
+    .footer-bar { background: #0f172a; color: #f8fafc; padding: 9px 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; gap: 10px; }
+    .footer-bar .ar-inline { font-family: 'Amiri', serif; font-size: 15px; }
+    .footer-actions { display: flex; gap: 6px; }
+    .btn-footer { background: #1e293b; color: #f1f5f9; border: 1px solid #334155; padding: 4px 8px; border-radius: 6px; font-size: 10.5px; text-decoration: none; white-space: nowrap; }
+    .btn-footer:hover { background: #334155; }
+    .page-footer-note { text-align: center; font-size: 10px; color: #94a3b8; padding-top: 4px; }
+
+    @media print {
+      body { background-color: transparent; padding: 0; }
+      .page { margin: 0; box-shadow: none; width: 100%; min-height: 100vh; }
+      #voice-status { display: none; }
+    }
+
+    /* Smartphone */
+    @media (max-width: 820px) {
+      body { padding: 0; }
+      .page { width: 100%; min-height: auto; padding: 16px 12px; margin-bottom: 10px; box-shadow: none; }
+      .header-bar, .guide-strip, .method-strip, .homework-box, .footer-bar { flex-wrap: wrap; }
+      .page-title { font-size: 17px; }
+      .method-steps, .footer-actions { flex-wrap: wrap; gap: 6px; }
+      .grid-alphabet { grid-template-columns: repeat(4, 1fr); grid-template-rows: none; }
+      .words-board, .words-board.defi { grid-template-columns: repeat(2, 1fr); grid-template-rows: none; }
+      .letter-box { padding: 8px 2px; }
+      .word-cell { padding: 14px 4px 8px; }
+    }
+  
+    .letter-read { font-family: 'Amiri', serif; font-size: 40px; color: #0284c7; direction: rtl; line-height: 1.3; }
+    .letter-box.info { background: #0f172a; border-color: #0f172a; color: #f8fafc; font-size: 11px; cursor: default; direction: ltr; line-height: 1.4; }
+    .letter-box.info .ar-inline { font-family: 'Amiri', serif; font-size: 18px; color: #7dd3fc; }
+    .num-tag { position: absolute; bottom: 3px; left: 6px; font-size: 8.5px; color: #cbd5e1; direction: ltr; }
+    .letter-box { position: relative; }
+    .words-board.s9 { grid-template-rows: repeat(3, 1fr); }
+    .word-ar { font-size: 38px; }
+    .word-parts { font-size: 18px; }
+    .word-fr { font-size: 10.5px; }
+    .word-cell.contrast { border-top: 4px solid #ef4444; }
+    .word-cell.kasra { border-top: 4px solid #a855f7; }
+    .word-cell.hamza { border-top: 4px solid #f59e0b; }
+    @media (max-width: 820px) { .words-board.s9 { grid-template-rows: none; } }
+
+    .letter-box.amber { background: #fffbeb; border-color: #fcd34d; }
+    .letter-box.hard { background: #f1f5f9; border-color: #64748b; }
+    .letter-box.purple { background: #faf5ff; border-color: #d8b4fe; }
+    .letter-box.red { background: #fef2f2; border-color: #fca5a5; }
+    .words-board.s10 { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(6, 1fr); }
+    @media (max-width: 820px) { .words-board.s10 { grid-template-columns: repeat(2, 1fr); grid-template-rows: none; } }
+
+    .words-board.s12 { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(6, 1fr); }
+    .words-board.s12.liaison { grid-template-rows: repeat(4, 1fr); }
+    .word-cell.lune { border-top: 4px solid #3b82f6; }
+    .word-cell.soleil { border-top: 4px solid #f97316; }
+    .word-cell .word-ar { font-size: 36px; line-height: 1.4; }
+    .word-cell .ph-l { font-size: 12px; font-weight: 700; color: #0f172a; direction: ltr; }
+    .word-cell .ph-l b { color: #2563eb; }
+    .word-cell.soleil .ph-l b { color: #ea580c; }
+    .mnemo { font-family: 'Amiri', serif; font-size: 20px; }
+    @media (max-width: 820px) { .words-board.s12, .words-board.s12.liaison { grid-template-columns: repeat(2, 1fr); grid-template-rows: none; } }
+
+    .words-board.s13 { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(7, 1fr); }
+    .words-board.s13.x18 { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(6, 1fr); }
+    .word-cell.lune { border-top: 4px solid #3b82f6; }
+    .word-cell.soleil { border-top: 4px solid #f97316; }
+    .word-cell .word-ar { font-size: 32px; line-height: 1.45; }
+    .ic { font-size: 10px; font-weight: 700; border-radius: 9999px; padding: 1px 8px; direction: ltr; margin-top: 2px; }
+    .ic.lune { background: #dbeafe; color: #1e40af; }
+    .ic.soleil { background: #ffedd5; color: #9a3412; }
+    /* Phrases */
+    .mn { border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; }
+    .mn.lune { background: #eff6ff; border: 2px solid #93c5fd; }
+    .mn.soleil { background: #fff7ed; border: 2px solid #fdba74; }
+    .mn-title { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .mn-words { display: flex; flex-direction: row-reverse; justify-content: center; flex-wrap: wrap; gap: 8px; }
+    .mn-w { font-family: 'Noto Naskh Arabic', serif; font-size: 40px; line-height: 1.6; background: #fff; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 0 14px; cursor: pointer; position: relative; user-select: none; }
+    .mn.lune .mn-w { color: #1d4ed8; }
+    .mn-w .f { color: #ea580c; font-weight: 700; }
+    .mn-w.playing, .btn-full.playing { background: #dcfce7 !important; border-color: #16a34a !important; }
+    .mn-w .num-tag { bottom: 1px; left: 5px; }
+    .btn-full { display: block; margin: 10px auto 2px; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 700; padding: 7px 16px; border-radius: 9999px; border: 1.5px solid #cbd5e1; background: #fff; cursor: pointer; }
+    .mn-ph { text-align: center; font-size: 12px; color: #475569; font-style: italic; }
+    /* Jeu */
+    .game-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 14px; font-weight: 700; flex-wrap: wrap; }
+    .game-bar button { font-family: 'Inter', sans-serif; font-size: 12.5px; font-weight: 700; padding: 6px 14px; border-radius: 9999px; border: 1.5px solid #cbd5e1; background: #fff; cursor: pointer; }
+    .game { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; direction: rtl; }
+    .gc { border: 2px solid #e2e8f0; border-radius: 12px; display: flex; flex-direction: column; align-items: center; padding: 6px 4px 8px; transition: all .15s; }
+    .gc .gl { font-family: 'Noto Naskh Arabic', serif; font-size: 42px; line-height: 1.5; }
+    .gc .gi { display: flex; gap: 8px; direction: ltr; }
+    .gc .gi button { font-size: 22px; width: 48px; height: 42px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #f8fafc; cursor: pointer; }
+    .gc.ok { border-color: #16a34a; background: #f0fdf4; }
+    .gc.ko { border-color: #dc2626; background: #fef2f2; }
+    .gc .msg { font-size: 10.5px; font-weight: 700; min-height: 14px; direction: ltr; }
+    .gc.ok .msg { color: #15803d; } .gc.ko .msg { color: #b91c1c; }
+    @media (max-width: 820px) {
+      .words-board.s13, .words-board.s13.x18 { grid-template-columns: repeat(2, 1fr); grid-template-rows: none; }
+      .game { grid-template-columns: repeat(2, 1fr); }
+      .mn-w { font-size: 32px; padding: 0 10px; }
+    }
+
+    /* Séance 14 */
+    .words-board.s14 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(5, 1fr); }
+    .words-board.s14.art { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(4, 1fr); }
+    .words-board.s14.cles { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(5, 1fr); }
+    .word-cell.allah { border-top: 4px solid #16a34a; }
+    .word-cell.gorge { border-top: 4px solid #a855f7; }
+    .word-cell.liaison { border-top: 4px solid #0f172a; }
+    .word-cell .faux { font-family: 'Amiri', serif; font-size: 15px; color: #b91c1c; text-decoration: line-through; direction: rtl; }
+    .word-cell .ph-l i { color: #ea580c; font-style: normal; font-weight: 800; }
+    .verses { display: flex; flex-direction: column; justify-content: space-around; gap: 8px; flex: 1; margin-bottom: 10px; }
+    .verse { border: 1.5px solid #e9d8a6; background: #fffdf5; border-radius: 12px; padding: 4px 10px 6px 34px; cursor: pointer; position: relative; text-align: center; user-select: none; transition: all .15s; }
+    .verse:hover { border-color: #0284c7; background: #f0f9ff; }
+    .verse.playing { border-color: #16a34a !important; background: #ecfdf5 !important; }
+    .verse .va { font-family: 'Amiri', serif; font-size: 29px; line-height: 1.75; direction: rtl; }
+    .verse .va .al { color: #1d4ed8; } .verse .va .as { color: #c2410c; } .verse .va .n { color: #a16207; font-size: 22px; }
+    .verse .vt { font-size: 12px; color: #334155; font-weight: 600; }
+    .verse .vt i { color: #ea580c; font-style: normal; font-weight: 800; }
+    .verse .audio-tag { top: 8px; left: 10px; font-size: 13px; }
+    .verse .num-tag { bottom: 5px; left: 10px; }
+    @media (max-width: 820px) {
+      .words-board.s14, .words-board.s14.art, .words-board.s14.cles { grid-template-columns: repeat(2, 1fr); grid-template-rows: none; }
+      .words-board.s14.cles { grid-template-columns: 1fr; }
+      .verse { padding: 18px 8px 8px; } .verse .va { font-size: 27px; }
+    }
+</style>
+</head>
+<body>
+
+  <div class="page">
+    <div>
+      <div class="header-bar">
+        <div>
+          <span class="badge-session">⚡ Séance 14 • Page 79 du manuel</span>
+          <h1 class="page-title">Je Lis et J'Écris : <span style="font-family:Amiri,serif">أَقْرَأُ وَأَكْتُبُ</span></h1>
+        </div>
+        <div class="header-actions">
+          <a href="https://drive.google.com/file/d/1UjHETqWCYbk_yK6MnB-iWXtb5TeKdTE-/view?usp=drive_link" target="_blank" class="btn btn-primary">📄 Fiche Détaillée</a>
+        </div>
+      </div>
+      <div class="guide-strip">
+        <span>💡 Lis d'abord les syllabes (en bleu), puis le mot entier. Ensuite, entraîne-toi à l'écrire dans ton cahier ou dans l'atelier d'écriture.</span>
+        <span style="font-size: 11px; color: #64748b; white-space: nowrap;">🔊 Clique pour écouter</span>
+      </div>
+    </div>
+    <div class="words-board s14" id="w-p1"></div>
+    <div>
+      <div class="homework-box"><span>✍️ <b>Hamza :</b> dans <span class="ar-inline">سُئِلَ</span>, la Kasra est plus forte que la Damma : la Hamza s'écrit sur <span class="ar-inline">ئ</span>. Ordre : Kasra ئ &gt; Damma ؤ &gt; Fatḥa أ &gt; Soukoûn.</span></div>
+      <div class="footer-bar">
+        <span>☁️ Espace Drive Écolier</span>
+        <div class="footer-actions">
+          <a href="https://drive.google.com/file/d/1UjHETqWCYbk_yK6MnB-iWXtb5TeKdTE-/view?usp=drive_link" target="_blank" class="btn-footer">📄 Fiche Complète</a>
+          <a href="https://drive.google.com/drive/folders/1b0MfjPlFVzM5XG2ou5QduwwbKc24lFYU?usp=sharing" target="_blank" class="btn-footer">📁 Drive</a>
+          <a href="https://drive.google.com/drive/folders/1qRy1tykxToM94UQPvGXDc1Ub4il6IQqD?usp=drive_link" target="_blank" class="btn-footer">📷 2. Photos écriture</a>
+          <a href="https://drive.google.com/drive/folders/1cQT0e1n81IPTUGHvInQFnZZ8BOkzgL0i?usp=drive_link" target="_blank" class="btn-footer">🎙️ 3. Audios</a>
+          <a href="ecriture/index.html" class="btn-footer">✍️ Atelier d'écriture</a>
+        </div>
+      </div>
+      <div class="page-footer-note">★ Audio interactif au clic • Page 1 / 4</div>
+    </div>
+  </div>
+  <div class="page">
+    <div>
+      <div class="header-bar">
+        <div>
+          <span class="badge-session">⚡ Séance 14 • Page 80 du manuel</span>
+          <h1 class="page-title">L'Article Bien Écrit : Lune ou Soleil ?</h1>
+        </div>
+        <div class="header-actions">
+          <a href="https://drive.google.com/file/d/1UjHETqWCYbk_yK6MnB-iWXtb5TeKdTE-/view?usp=drive_link" target="_blank" class="btn btn-primary">📄 Fiche Détaillée</a>
+        </div>
+      </div>
+      <div class="guide-strip">
+        <span>💡 En rouge barré : le mot mal écrit du manuel. En grand : le mot corrigé. 🌙 = Soukoûn sur le Lâm • ☀️ = Lâm muet + Chadda.</span>
+        <span style="font-size: 11px; color: #64748b; white-space: nowrap;">🔊 Clique pour écouter</span>
+      </div>
+    </div>
+    <div class="words-board s14 art" id="w-p2"></div>
+    <div>
+      <div class="homework-box"><span>⚠️ <span class="ar-inline">ٱلْجَمَلُ</span> : le Jîm est lunaire, jamais de Chadda • <span class="ar-inline">ٱلْإِيمَانُ</span> : le Lâm et l'Alif s'attachent, la Hamza se prononce.</span></div>
+      <div class="footer-bar">
+        <span>☁️ Espace Drive Écolier</span>
+        <div class="footer-actions">
+          <a href="https://drive.google.com/file/d/1UjHETqWCYbk_yK6MnB-iWXtb5TeKdTE-/view?usp=drive_link" target="_blank" class="btn-footer">📄 Fiche Complète</a>
+          <a href="https://drive.google.com/drive/folders/1b0MfjPlFVzM5XG2ou5QduwwbKc24lFYU?usp=sharing" target="_blank" class="btn-footer">📁 Drive</a>
+          <a href="https://drive.google.com/drive/folders/1qRy1tykxToM94UQPvGXDc1Ub4il6IQqD?usp=drive_link" target="_blank" class="btn-footer">📷 2. Photos écriture</a>
+          <a href="https://drive.google.com/drive/folders/1cQT0e1n81IPTUGHvInQFnZZ8BOkzgL0i?usp=drive_link" target="_blank" class="btn-footer">🎙️ 3. Audios</a>
+          <a href="ecriture/index.html" class="btn-footer">✍️ Atelier d'écriture</a>
+        </div>
+      </div>
+      <div class="page-footer-note">★ Audio interactif au clic • Page 2 / 4</div>
+    </div>
+  </div>
+  <div class="page">
+    <div>
+      <div class="header-bar">
+        <div>
+          <span class="badge-session">⚡ Séance 14 • Sourate Al-Fâtiḥa</span>
+          <h1 class="page-title">La Fâtiḥa Verset par Verset</h1>
+        </div>
+        <div class="header-actions">
+          <a href="https://drive.google.com/file/d/1UjHETqWCYbk_yK6MnB-iWXtb5TeKdTE-/view?usp=drive_link" target="_blank" class="btn btn-primary">📄 Fiche Détaillée</a>
+        </div>
+      </div>
+      <div class="guide-strip">
+        <span>💡 <span style="color:#1d4ed8;font-weight:700">Bleu</span> = Lâm lunaire (prononcé) • <span style="color:#c2410c;font-weight:700">Orange</span> = Lâm solaire (muet). Sous chaque verset : comment on le lit, avec les liaisons.</span>
+        <span style="font-size: 11px; color: #64748b; white-space: nowrap;">🔊 Clique pour écouter</span>
+      </div>
+    </div>
+    <div class="verses" id="w-p3"></div>
+    <div>
+      <div class="homework-box"><span>🛑 En fin de verset, on s'arrête : Soukoûn sur la dernière lettre et prolongation de 2, 4 ou 6 temps (<span class="ar-inline">ٱلرَّحِيمْ</span>).</span></div>
+      <div class="footer-bar">
+        <span>☁️ Espace Drive Écolier</span>
+        <div class="footer-actions">
+          <a href="https://drive.google.com/file/d/1UjHETqWCYbk_yK6MnB-iWXtb5TeKdTE-/view?usp=drive_link" target="_blank" class="btn-footer">📄 Fiche Complète</a>
+          <a href="https://drive.google.com/drive/folders/1b0MfjPlFVzM5XG2ou5QduwwbKc24lFYU?usp=sharing" target="_blank" class="btn-footer">📁 Drive</a>
+          <a href="https://drive.google.com/drive/folders/1qRy1tykxToM94UQPvGXDc1Ub4il6IQqD?usp=drive_link" target="_blank" class="btn-footer">📷 2. Photos écriture</a>
+          <a href="https://drive.google.com/drive/folders/1cQT0e1n81IPTUGHvInQFnZZ8BOkzgL0i?usp=drive_link" target="_blank" class="btn-footer">🎙️ 3. Audios</a>
+          <a href="ecriture/index.html" class="btn-footer">✍️ Atelier d'écriture</a>
+        </div>
+      </div>
+      <div class="page-footer-note">★ Audio interactif au clic • Page 3 / 4</div>
+    </div>
+  </div>
+  <div class="page">
+    <div>
+      <div class="header-bar">
+        <div>
+          <span class="badge-session">⚡ Séance 14 • Les points clés</span>
+          <h1 class="page-title">Les Points Clés de la Fâtiḥa</h1>
+        </div>
+        <div class="header-actions">
+          <a href="https://drive.google.com/file/d/1UjHETqWCYbk_yK6MnB-iWXtb5TeKdTE-/view?usp=drive_link" target="_blank" class="btn btn-primary">📄 Fiche Détaillée</a>
+        </div>
+      </div>
+      <div class="guide-strip">
+        <span>💡 Bandeau noir = liaison • vert = Lâm d'Allah (lourd ou léger) • violet = sons de la gorge.</span>
+        <span style="font-size: 11px; color: #64748b; white-space: nowrap;">🔊 Clique pour écouter</span>
+      </div>
+    </div>
+    <div class="words-board s14 cles" id="w-p4"></div>
+    <div>
+      <div class="homework-box"><span>💪 Lâm d'Allah <b>lourd</b> après Fatḥa ou Damma • <b>léger</b> après Kasra. Le ʿAyn <b>serre</b> au milieu de la gorge, le Hâ <b>souffle</b> du bas de la gorge.</span></div>
+      <div class="footer-bar">
+        <span>☁️ Espace Drive Écolier</span>
+        <div class="footer-actions">
+          <a href="https://drive.google.com/file/d/1UjHETqWCYbk_yK6MnB-iWXtb5TeKdTE-/view?usp=drive_link" target="_blank" class="btn-footer">📄 Fiche Complète</a>
+          <a href="https://drive.google.com/drive/folders/1b0MfjPlFVzM5XG2ou5QduwwbKc24lFYU?usp=sharing" target="_blank" class="btn-footer">📁 Drive</a>
+          <a href="https://drive.google.com/drive/folders/1qRy1tykxToM94UQPvGXDc1Ub4il6IQqD?usp=drive_link" target="_blank" class="btn-footer">📷 2. Photos écriture</a>
+          <a href="https://drive.google.com/drive/folders/1cQT0e1n81IPTUGHvInQFnZZ8BOkzgL0i?usp=drive_link" target="_blank" class="btn-footer">🎙️ 3. Audios</a>
+          <a href="ecriture/index.html" class="btn-footer">✍️ Atelier d'écriture</a>
+        </div>
+      </div>
+      <div class="page-footer-note">★ Audio interactif au clic • Page 4 / 4</div>
+    </div>
+  </div>
+  <script>
+    /* ===================== CONTENU =====================
+       Le numéro affiché = le nom du fichier audio : audio/seance14/01.mp3, 02.mp3...
+       01-10 : mots de la page 79 • 11-22 : article (page 80) • 23-29 : les 7 versets • 30-39 : points clés */
+    const P1 = [
+      ["سُئِلَ","سُ - ئِ - لَ","il a été interrogé"],["هَاجَرَ","هَا - جَ - رَ","il a émigré"],["قَدِيمٌ","قَ - دِي - مٌ","ancien"],
+      ["يَجُودُ","يَ - جُو - دُ","il est généreux"],["اَلْفَمُ","اَلْ - فَ - مُ","la bouche"],["اَلْجَدِيدُ","اَلْ - جَ - دِي - دُ","le nouveau"],
+      ["اَلْوَدُودُ","اَلْ - وَ - دُو - دُ","Celui qui aime"],["فَعَّالٌ","فَعْ - عَا - لٌ","qui agit beaucoup"],["بَدِيعٌ","بَ - دِي - عٌ","merveilleux"],
+      ["سَمَاءٌ","سَ - مَا - ءٌ","un ciel"]
+    ];
+    const P2 = [
+      ["ٱلقَمَرُ","ٱلْقَمَرُ","L","al-qamarou","la lune"],["ٱلشَمْسُ","ٱلشَّمْسُ","S","ach-chamsou","le soleil"],["ٱلبُسْتَانُ","ٱلْبُسْتَانُ","L","al-boustânou","le jardin"],
+      ["ٱلحَقِيبَةُ","ٱلْحَقِيبَةُ","L","al-ḥaqîbatou","le sac"],["ٱلجَّمَلُ","ٱلْجَمَلُ","L","al-jamalou","le chameau"],["ٱلنَبَأُ","ٱلنَّبَأُ","S","an-naba’ou","la nouvelle"],
+      ["ٱلتَاجِرُ","ٱلتَّاجِرُ","S","at-tâjirou","le commerçant"],["ٱلنَهَارُ","ٱلنَّهَارُ","S","an-nahârou","la journée"],["","ٱلْمَاءُ","L","al-mâ’ou","l'eau"],
+      ["ٱلشَجَرَةُ","ٱلشَّجَرَةُ","S","ach-chajaratou","l'arbre"],["","ٱلْإِيمَانُ","L","al-îmânou","la foi"],["ٱلجَامِعُ","ٱلْجَامِعُ","L","al-jâmiʿou","la grande mosquée"]
+    ];
+    const V = [
+      ['بِسْمِ ٱللَّهِ <span class="as">ٱلرَّحْمَٰنِ</span> <span class="as">ٱلرَّحِيمِ</span>','bis-mil-lâ-<i>hir</i>-raḥ-mâ-<i>nir</i>-ra-ḥîm'],
+      ['<span class="al">ٱلْحَمْدُ</span> لِلَّهِ رَبِّ <span class="al">ٱلْعَالَمِينَ</span>','al-ḥam-dou-lil-lâ-hi-rab-<i>bil</i>-ʿâ-la-mîn'],
+      ['<span class="as">ٱلرَّحْمَٰنِ</span> <span class="as">ٱلرَّحِيمِ</span>','ar-raḥ-mâ-<i>nir</i>-ra-ḥîm'],
+      ['مَالِكِ يَوْمِ <span class="as">ٱلدِّينِ</span>','mâ-li-ki-yaw-<i>mid</i>-dîn'],
+      ['إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ','iy-yâ-ka-<i>naʿ</i>-bou-dou-wa-iy-yâ-ka-nas-ta-ʿîn'],
+      ['اِهْدِنَا <span class="as">ٱلصِّرَاطَ</span> <span class="al">ٱلْمُسْتَقِيمَ</span>','<i>ih</i>-di-<i>naṣ</i>-ṣi-râ-ṭal-mous-ta-qîm'],
+      ['صِرَاطَ <span class="as">ٱلَّذِينَ</span> أَنْعَمْتَ عَلَيْهِمْ غَيْرِ <span class="al">ٱلْمَغْضُوبِ</span> عَلَيْهِمْ وَلَا <span class="as">ٱلضَّالِّينَ</span>','ṣi-râ-<i>ṭal</i>-la-dhî-na-an-ʿam-ta-ʿa-lay-him-ghay-ril-magh-ḍoû-bi-ʿa-lay-him-wa-<i>laḍ</i>-ḍâl-lîn']
+    ];
+    const CLES = [
+      ["اِهْدِنَا ٱلصِّرَاطَ","liaison","ih-di-<i>naṣ</i>-ṣi-râṭ","le Alif de نَا tombe"],
+      ["وَلَا ٱلضَّالِّينَ","liaison","wa-<i>laḍ</i>-ḍâl-lîn","le Alif de لَا tombe"],
+      ["صِرَاطَ ٱلَّذِينَ","liaison","ṣi-râ-<i>ṭal</i>-la-dhî-na","لْ + لَ = لَّ"],
+      ["بِسْمِ ٱللَّهِ","allah","bis-mil-lâh","Lâm léger (après Kasra)"],
+      ["ٱلْحَمْدُ لِلَّهِ","allah","al-ḥam-dou-lil-lâh","Lâm léger (après Kasra)"],
+      ["ٱللَّهُ أَكْبَرُ","allah","al-lâ-hou-ak-bar","Lâm lourd (après Fatḥa)"],
+      ["رَسُولُ ٱللَّهِ","allah","ra-soû-lou-llâh","Lâm lourd (après Damma)"],
+      ["نَعْبُدُ","gorge","<i>naʿ</i>-bou-dou","ʿAyn : la gorge serre"],
+      ["نَسْتَعِينُ","gorge","nas-ta-<i>ʿîn</i>","ʿAyn : la gorge serre"],
+      ["اِهْدِنَا","gorge","<i>ih</i>-di-nâ","Hâ : on laisse sortir le souffle"]
+    ];
+    const num = n => String(n).padStart(2, '0');
+    const brut = h => h.replace(/<[^>]+>/g, '');
+    let n = 0;
+    document.getElementById('w-p1').innerHTML = P1.map(m => { n++; return `<div class="word-cell" onclick="speakArabic('${m[0]}', this, '${num(n)}')">
+        <span class="audio-tag">🔊</span><span class="num-tag">${num(n)}</span>
+        <span class="word-ar">${m[0]}</span><span class="word-parts">${m[1]}</span><span class="word-fr">${m[2]}</span></div>`; }).join('');
+    document.getElementById('w-p2').innerHTML = P2.map(m => { n++; const c = m[2] === 'L' ? 'lune' : 'soleil';
+      return `<div class="word-cell ${c}" onclick="speakArabic('${m[1]}', this, '${num(n)}')">
+        <span class="audio-tag">🔊</span><span class="num-tag">${num(n)}</span>
+        <span class="faux">${m[0] || '&nbsp;'}</span><span class="word-ar">${m[1]}</span>
+        <span class="ph-l">${m[3]}</span><span class="ic ${c}">${c === 'lune' ? '🌙 lunaire' : '☀️ solaire'}</span><span class="word-fr">${m[4]}</span></div>`; }).join('');
+    const AR_NUM = ['١','٢','٣','٤','٥','٦','٧'];
+    document.getElementById('w-p3').innerHTML = V.map((v, i) => { n++; return `<div class="verse" onclick="speakArabic('${brut(v[0])}', this, '${num(n)}')">
+        <span class="audio-tag">🔊</span><span class="num-tag">${num(n)}</span>
+        <div class="va">${v[0]} <span class="n">﴿${AR_NUM[i]}﴾</span></div><div class="vt">${v[1]}</div></div>`; }).join('');
+    document.getElementById('w-p4').innerHTML = CLES.map(m => { n++; return `<div class="word-cell ${m[1]}" onclick="speakArabic('${m[0]}', this, '${num(n)}')">
+        <span class="audio-tag">🔊</span><span class="num-tag">${num(n)}</span>
+        <span class="word-ar">${m[0]}</span><span class="ph-l">${m[2]}</span><span class="word-fr">${m[3]}</span></div>`; }).join('');
+
+    /* ===================== AUDIO =====================
+       1) Si l'enregistrement existe (audio/seance14/NN.mp3), on joue ta voix.
+       2) Sinon, synthèse vocale avec les paramètres de la séance 5. */
+    const DOSSIER_AUDIO = 'audio/seance14/';
+    const absents = {};
+    let lecteur = null;
+
+    let synth = window.speechSynthesis;
+    let arabicVoice = null;
+    function loadVoices() {
+      if (!synth) return;
+      arabicVoice = synth.getVoices().find(v => v.lang.startsWith('ar')) || null;
+    }
+    if (synth) {
+      if (speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = loadVoices;
+      loadVoices();
+    }
+
+    function finLecture(element) { if (element) element.classList.remove('playing'); }
+
+    function syntheseVocale(text, element) {
+      if (!('speechSynthesis' in window)) { finLecture(element); return; }
+      synth.cancel();
+      let u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ar-SA';
+      u.rate = 0.85;
+      if (arabicVoice) u.voice = arabicVoice;
+      u.onend = u.onerror = () => finLecture(element);
+      synth.speak(u);
+    }
+
+    function speakArabic(text, element, id) {
+      document.querySelectorAll('.playing').forEach(c => c.classList.remove('playing'));
+      if (lecteur) { lecteur.pause(); lecteur = null; }
+      if (synth) synth.cancel();
+      if (element) element.classList.add('playing');
+
+      if (!id || absents[id]) { syntheseVocale(text, element); return; }
+
+      lecteur = new Audio(DOSSIER_AUDIO + id + '.mp3');
+      lecteur.onended = () => finLecture(element);
+      lecteur.onerror = () => { absents[id] = true; syntheseVocale(text, element); };
+      const p = lecteur.play();
+      if (p && p.catch) p.catch(() => { if (!absents[id]) { absents[id] = true; syntheseVocale(text, element); } });
+    }
+  </script>
+</body>
+</html>
