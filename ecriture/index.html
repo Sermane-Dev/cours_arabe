@@ -31,6 +31,14 @@
     .mod { flex: 0 0 auto; border: 2px solid var(--bord); border-radius: 12px; padding: 6px 10px; font-size: 11.5px; color: #475569; background: #fff; line-height: 1.35; }
     .mod b { display: block; font-size: 12px; color: #0f172a; }
     .mod .ar { font-family: "Noto Naskh Arabic", serif; font-size: 14px; direction: rtl; unicode-bidi: isolate; }
+    button.mod { text-align: left; cursor: pointer; font-family: inherit; }
+    .formes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; direction: rtl; margin-bottom: 10px; }
+    .formes.deux { grid-template-columns: repeat(2, 1fr); }
+    .fo { border: 2px solid var(--bord); border-radius: 12px; background: #fff; text-align: center; padding: 2px 4px 6px; }
+    .fo .g { font-family: "Noto Naskh Arabic", serif; font-size: 44px; line-height: 1.55; display: block; color: var(--bleu-f); }
+    .fo small { font-size: 11.5px; font-weight: 700; color: #475569; direction: ltr; display: block; }
+    .consigne-dict { font-size: 20px; font-weight: 800; text-align: center; margin: 4px 0 8px; }
+    .consigne-dict .pos { color: var(--orange); }
     .mod.on { border-color: var(--orange); background: #fff7ed; }
     .mod.lock { opacity: .55; }
     .mod.lock b::after { content: ' 🔒'; }
@@ -154,18 +162,24 @@
 <div class="wrap">
   <!-- Parcours : un module par grande étape du manuel -->
   <div class="parcours">
-    <div class="mod on"><b>Module 1</b>L'alphabet : les 28 lettres</div>
-    <div class="mod lock"><b>Module 2</b>Les voyelles <span class="ar">بَ بِ بُ</span></div>
-    <div class="mod lock"><b>Module 3</b>Les prolongations <span class="ar">بَا بِي بُو</span></div>
-    <div class="mod lock"><b>Module 4</b>Le Soukoûn <span class="ar">بْ</span></div>
-    <div class="mod lock"><b>Module 5</b>La Chadda <span class="ar">بّ</span></div>
-    <div class="mod lock"><b>Module 6</b>Le Tanwîn <span class="ar">بٌ بٍ بًا</span></div>
-    <div class="mod lock"><b>Module 7</b>L'article <span class="ar">ٱلْ</span></div>
+    <button class="mod on" data-mod="1"><b>Module 1</b>L'alphabet : les 28 lettres</button>
+    <button class="mod" data-mod="2"><b>Module 2</b>Début, milieu, fin <span class="ar">ـبـ</span></button>
+    <div class="mod lock"><b>Module 3</b>La Fatḥa <span class="ar">بَ</span></div>
+    <div class="mod lock"><b>Module 4</b>La Kasra et la Damma <span class="ar">بِ بُ</span></div>
+    <div class="mod lock"><b>Module 5</b>Les prolongations <span class="ar">بَا بِي بُو</span></div>
+    <div class="mod lock"><b>Module 6</b>Le Soukoûn <span class="ar">بْ</span></div>
+    <div class="mod lock"><b>Module 7</b>La Chadda <span class="ar">بّ</span></div>
+    <div class="mod lock"><b>Module 8</b>Le Tanwîn <span class="ar">بٌ بٍ بًا</span></div>
+    <div class="mod lock"><b>Module 9</b>L'article <span class="ar">ٱلْ</span></div>
   </div>
-  <div class="tabs">
+  <div class="tabs" data-mod="1">
     <button class="tab on" data-view="v-lettres">✍️ Écrire les lettres</button>
     <button class="tab" data-view="v-sons">👂 Sons difficiles</button>
     <button class="tab" data-view="v-dictee">🎧 Dictée des lettres</button>
+  </div>
+  <div class="tabs hidden" data-mod="2">
+    <button class="tab" data-view="v2-lettres">✍️ Écrire les formes</button>
+    <button class="tab" data-view="v2-dictee">🎧 Dictée des formes</button>
   </div>
 
   <!-- ===================== MODULE 1 : LES 28 LETTRES ===================== -->
@@ -231,6 +245,49 @@
       <div class="reset-zone"><button class="reset" id="reset-sons">🔄 Effacer mes résultats des sons difficiles</button></div>
     </div>
 
+  </section>
+
+  <!-- ===================== MODULE 2 : DÉBUT, MILIEU, FIN ===================== -->
+  <section id="v2-lettres" class="hidden">
+    <div class="hint">💡 <b>Module 2 : les formes des lettres.</b> Dans un mot, une lettre change un peu de forme selon sa place : <b>seule</b>, au <b>début</b>, au <b>milieu</b> ou à la <b>fin</b>. Choisis une lettre : le cahier a <b>une ligne par forme</b> (le modèle en noir, 2 cases à repasser, puis à toi). Les 6 lettres <span class="ar" style="font-size: 18px;">ا د ذ ر ز و</span> ne s'attachent jamais à la lettre suivante : elles n'ont que 2 formes.</div>
+    <div class="letters" id="grid2"></div>
+    <div class="reset-zone"><span id="bilan-formes"></span><button class="reset" id="reset-formes">🔄 Tout réinitialiser (module 2)</button></div>
+  </section>
+
+  <section id="v2-exercice" class="hidden">
+    <div class="ex-top">
+      <button class="back" id="back2">← Lettres</button>
+      <div class="ex-title"><span class="g" id="f-g"></span><span class="n" id="f-n"></span></div>
+      <button class="audio" id="f-audio">🔊 Écouter</button>
+    </div>
+    <div class="formes" id="f-formes"></div>
+    <div class="tip" id="f-tip"></div>
+    <div class="canvas-box" id="c2-box"><canvas id="c2-canvas"></canvas></div>
+    <div class="result" id="f-result"></div>
+    <div class="actions">
+      <button id="f-clear">🧽 Effacer</button>
+      <button class="primary" id="f-check">✔ Vérifier</button>
+      <button id="f-next">Lettre suivante →</button>
+      <button id="f-save">📷 Enregistrer mon travail</button>
+    </div>
+  </section>
+
+  <section id="v2-dictee" class="hidden">
+    <div class="hint">🎧 <b>Dictée des formes :</b> écoute la lettre et lis <b>à quelle place</b> elle est dans le mot, puis écris cette forme sur l'ardoise. Une série = 10 questions.</div>
+    <div class="card quiz">
+      <div class="score" id="d2-score"></div>
+      <div class="consigne-dict" id="d2-consigne"></div>
+      <button class="big-play" id="d2-play">🔊 Écouter la lettre</button>
+      <div class="canvas-box word" id="d2-box" style="max-width: 560px; margin: 0 auto;"><canvas id="d2-canvas"></canvas></div>
+      <div class="answer" id="d2-answer"></div>
+      <div class="actions">
+        <button id="d2-clear">🧽 Effacer</button>
+        <button class="primary" id="d2-check">✔ Vérifier</button>
+        <button id="d2-next" class="hidden">Question suivante →</button>
+        <button id="d2-restart" class="hidden">🔁 Nouvelle série</button>
+        <button id="d2-save">📷 Enregistrer mon travail</button>
+      </div>
+    </div>
   </section>
 
   <!-- ===================== DICTÉE DES LETTRES ===================== -->
@@ -459,8 +516,15 @@ function Ardoise(canvas, box) {
    MODE CAHIER : plusieurs lignes de cases, correction case par case
    ===================================================================== */
 function Cahier(canvas, box) {
-  const C = { canvas, box, ctx: canvas.getContext('2d'), traits: [], lettre: '', revele: false, notes: null };
-  const LIGNES = ['modele', 'pointilles', 'pointilles', 'vide', 'vide', 'vide'];
+  const C = { canvas, box, ctx: canvas.getContext('2d'), traits: [], lettre: '', revele: false, notes: null,
+    // par défaut (module 1) : 6 lignes de la même lettre ; le module 2 donne une ligne par forme (C.formes)
+    formes: null, typeLigne: ['modele', 'pointilles', 'pointilles', 'vide', 'vide', 'vide'] };
+  const LIGNES = { get length() { return C.formes ? C.formes.length : C.typeLigne.length; },
+    forEach(f) { for (let r = 0; r < this.length; r++) f(C.formes ? 'forme' : C.typeLigne[r], r); } };
+  // texte attendu dans la ligne r
+  C.texte = r => (C.formes ? C.formes[r] : C.lettre);
+  // en mode formes : case 0 = modèle noir, cases 1 et 2 = pointillés, le reste = vide
+  C.typeCase = (type, k) => type === 'forme' ? (k === 0 ? 'modele' : k <= 2 ? 'pointilles' : 'vide') : (type === 'modele' ? (k === 0 ? 'modele' : 'pointilles') : type);
   let dessine = false, courant = null;
   C.colonnes = () => (C.w < 600 ? 4 : 6);
   C.cw = () => C.w / C.colonnes();
@@ -474,11 +538,11 @@ function Cahier(canvas, box) {
     C.ctx.setTransform(dpr, 0, 0, dpr, 0, 0); C.dessiner();
   };
   // case (ligne r, colonne k) — colonne 0 = la plus à droite (on écrit de droite à gauche)
-  C.cellule = (r, k) => { const cw = C.cw(), ch = C.ch(); return { x: C.w - (k + 1) * cw, y: r * ch, w: cw, h: ch }; };
+  C.cellule = (r, k) => { const cw = C.cw(), ch = C.ch(); return { x: C.w - (k + 1) * cw, y: r * ch, w: cw, h: ch, r }; };
   C.base = c => c.y + c.h * 0.68;
   C.police = c => Math.round(c.h * 0.62) + 'px ' + FONT;
   C.ep = () => Math.max(4, C.ch() * 0.045);
-  C.glyphe = (ctx, c, style) => { ctx.save(); ctx.font = C.police(c); ctx.textAlign = 'center'; ctx.direction = 'rtl'; ctx.fillStyle = style; ctx.fillText(C.lettre, c.x + c.w / 2, C.base(c)); ctx.restore(); };
+  C.glyphe = (ctx, c, style) => { ctx.save(); ctx.font = C.police(c); ctx.textAlign = 'center'; ctx.direction = 'rtl'; ctx.fillStyle = style; ctx.fillText(C.texte(c.r), c.x + c.w / 2, C.base(c)); ctx.restore(); };
   C.dessiner = function () {
     const x = C.ctx; x.clearRect(0, 0, C.w, C.h);
     const motif = (() => { const p = document.createElement('canvas'); p.width = p.height = 5; const q = p.getContext('2d'); q.fillStyle = '#94a3b8'; q.beginPath(); q.arc(2.5, 2.5, 1.2, 0, Math.PI * 2); q.fill(); return x.createPattern(p, 'repeat'); })();
@@ -492,8 +556,9 @@ function Cahier(canvas, box) {
       for (let k = 0; k < C.colonnes(); k++) {
         const c = C.cellule(r, k);
         if (k > 0) { x.strokeStyle = '#f1f5f9'; x.beginPath(); x.moveTo(c.x + c.w, c.y + 6); x.lineTo(c.x + c.w, c.y + c.h - 6); x.stroke(); }
-        if (type === 'modele' && k === 0) C.glyphe(x, c, '#0f172a');
-        else if (type !== 'vide') C.glyphe(x, c, motif);
+        const tc = C.typeCase(type, k);
+        if (tc === 'modele') C.glyphe(x, c, '#0f172a');
+        else if (tc === 'pointilles') C.glyphe(x, c, motif);
       }
     });
     x.strokeStyle = '#0f172a'; x.lineCap = 'round'; x.lineJoin = 'round'; x.lineWidth = C.ep();
@@ -518,7 +583,7 @@ function Cahier(canvas, box) {
     const encre = (g, larg) => { g.strokeStyle = '#000'; g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = larg; C.traits.forEach(t => { g.beginPath(); t.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); if (t.length === 1) g.lineTo(t[0][0] + 0.1, t[0][1]); g.stroke(); }); };
     const [m, mg] = toile(); C.glyphe(mg, c, '#000');
     const [d, dg] = toile(); encre(dg, ep * 2.6);
-    const [m2, m2g] = toile(); m2g.font = C.police(c); m2g.textAlign = 'center'; m2g.direction = 'rtl'; m2g.lineWidth = ep * 2.6; m2g.lineJoin = 'round'; m2g.fillText(C.lettre, c.x + c.w / 2, C.base(c)); m2g.strokeText(C.lettre, c.x + c.w / 2, C.base(c));
+    const [m2, m2g] = toile(); m2g.font = C.police(c); m2g.textAlign = 'center'; m2g.direction = 'rtl'; m2g.lineWidth = ep * 2.6; m2g.lineJoin = 'round'; m2g.fillText(C.texte(c.r), c.x + c.w / 2, C.base(c)); m2g.strokeText(C.texte(c.r), c.x + c.w / 2, C.base(c));
     const [e, eg] = toile(); encre(eg, ep);
     const md = mg.getImageData(0, 0, S, H).data, dd = dg.getImageData(0, 0, S, H).data, m2d = m2g.getImageData(0, 0, S, H).data, ed = eg.getImageData(0, 0, S, H).data;
     let mod = 0, couvert = 0, tot = 0, dedans = 0;
@@ -528,7 +593,7 @@ function Cahier(canvas, box) {
   }
   C.verifier = function () {
     C.notes = [];
-    LIGNES.forEach((type, r) => { for (let k = 0; k < C.colonnes(); k++) { if (type === 'modele' && k === 0) continue; const c = C.cellule(r, k); const s = noter(c); if (s !== null) C.notes.push({ c, s }); } });
+    LIGNES.forEach((type, r) => { for (let k = 0; k < C.colonnes(); k++) { if (C.typeCase(type, k) === 'modele') continue; const c = C.cellule(r, k); const s = noter(c); if (s !== null) C.notes.push({ c, s }); } });
     C.revele = true; C.dessiner();
     const reussies = C.notes.filter(n => n.s >= 45).length;
     return { ecrites: C.notes.length, reussies };
@@ -550,13 +615,23 @@ const cah = Cahier(document.getElementById('c-canvas'), document.getElementById(
    NAVIGATION
    ===================================================================== */
 function montrer(id) {
-  ['v-lettres', 'v-exercice', 'v-sons', 'v-dictee'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== id));
+  ['v-lettres', 'v-exercice', 'v-sons', 'v-dictee', 'v2-lettres', 'v2-exercice', 'v2-dictee'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== id));
+  if (id === 'v2-lettres') grille2();
+  if (id === 'v2-exercice') cah2.dimensionner();
+  if (id === 'v2-dictee') { dict2.dimensionner(); if (!D2.serie.length) dictee2Demarrer(); }
   if (id === 'v-exercice') { ard.dimensionner(); if (niv === 4) cah.dimensionner(); }
   if (id === 'v-dictee') { dict.dimensionner(); if (!D.serie.length) dicteeDemarrer(); }
 }
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
   montrer(t.dataset.view);
+});
+// Choix du module (bande du parcours)
+document.querySelectorAll('button.mod').forEach(m => m.onclick = () => {
+  document.querySelectorAll('button.mod').forEach(x => x.classList.toggle('on', x === m));
+  document.querySelectorAll('.tabs').forEach(t => t.classList.toggle('hidden', t.dataset.mod !== m.dataset.mod));
+  const premier = document.querySelector(`.tabs[data-mod="${m.dataset.mod}"] .tab`);
+  premier.click();
 });
 
 /* =====================================================================
@@ -889,6 +964,112 @@ document.getElementById('d-check').onclick = () => {
   }
 };
 document.getElementById('d-save').onclick = () => { const iLet = D.serie[D.i]; if (iLet !== undefined) enregistrer(dict, `Dictée — ${LETTRES[iLet][1]}`, `dictee-${D.i + 1}.png`); };
+
+/* =====================================================================
+   MODULE 2 : DÉBUT, MILIEU, FIN
+   ===================================================================== */
+const NON_LIEES = 'ادذرزو';           // ne s'attachent jamais à la lettre suivante
+const POSITIONS = [['isolee', 'seule'], ['debut', 'au début'], ['milieu', 'au milieu'], ['fin', 'à la fin']];
+function formesDe(l) {
+  const f = { isolee: l, debut: l + 'ـ', milieu: 'ـ' + l + 'ـ', fin: 'ـ' + l };
+  return NON_LIEES.includes(l) ? [['isolee', f.isolee, 'Seule (et au début)'], ['fin', f.fin, 'À la fin (et au milieu)']]
+    : [['isolee', f.isolee, 'Seule'], ['debut', f.debut, 'Au début'], ['milieu', f.milieu, 'Au milieu'], ['fin', f.fin, 'À la fin']];
+}
+P.formes = P.formes || {}; P.dicteeFormes = P.dicteeFormes || {};
+function grille2() {
+  document.getElementById('grid2').innerHTML = LETTRES.map((L, i) => {
+    const ok = !!P.formes[L[0]];
+    return `<button class="lbtn ${ok ? 'done' : ''}" data-i="${i}"><span class="g">${L[0]}</span><span class="n">${L[1]}</span><span class="dots"><i class="${ok ? 'ok' : ''}"></i></span></button>`;
+  }).join('');
+  document.querySelectorAll('#grid2 .lbtn').forEach(b => b.onclick = () => ouvrir2(+b.dataset.i));
+  document.getElementById('bilan-formes').textContent = `Lettres terminées : ${LETTRES.filter(L => P.formes[L[0]]).length} / 28`;
+}
+const cah2 = Cahier(document.getElementById('c2-canvas'), document.getElementById('c2-box'));
+let iF = 0;
+function ouvrir2(i) {
+  iF = i; const L = LETTRES[i], F = formesDe(L[0]);
+  document.getElementById('f-g').textContent = L[0];
+  document.getElementById('f-n').innerHTML = `${L[1]}<small>Lettre ${i + 1} / 28</small>`;
+  const fo = document.getElementById('f-formes'); fo.classList.toggle('deux', F.length === 2);
+  fo.innerHTML = F.map(f => `<div class="fo"><span class="g">${f[1]}</span><small>${f[2]}</small></div>`).join('');
+  document.getElementById('f-tip').innerHTML = NON_LIEES.includes(L[0])
+    ? `🔗 <b>${L[1]}</b> ne s'attache <b>jamais</b> à la lettre qui suit. Elle n'a donc que 2 formes : seule, ou attachée à la lettre d'avant (à la fin).`
+    : `🔗 Le petit trait <b>ـ</b> montre où la lettre s'attache. Au <b>début</b>, elle s'attache à gauche ; au <b>milieu</b>, des deux côtés ; à la <b>fin</b>, à droite.`;
+  cah2.formes = F.map(f => f[1]); cah2.effacer();
+  const r = document.getElementById('f-result'); r.className = 'result';
+  r.textContent = 'Sur chaque ligne : repasse les 2 cases en pointillés, puis écris la forme seul dans les cases vides.';
+  montrer('v2-exercice');
+  jouer(L[2], document.getElementById('f-audio'), 'lettres/' + pad(i + 1));
+}
+document.getElementById('back2').onclick = () => montrer('v2-lettres');
+document.getElementById('f-audio').onclick = function () { const L = LETTRES[iF]; jouer(L[2], this, 'lettres/' + pad(iF + 1)); };
+document.getElementById('f-clear').onclick = () => { cah2.effacer(); document.getElementById('f-result').textContent = ''; };
+document.getElementById('f-next').onclick = () => ouvrir2((iF + 1) % 28);
+document.getElementById('f-save').onclick = () => { const L = LETTRES[iF]; enregistrer(cah2, `Formes — ${L[1]} (${L[0]})`, `formes-${pad(iF + 1)}-${L[1]}.png`); };
+document.getElementById('f-check').onclick = () => {
+  const r = document.getElementById('f-result'), L = LETTRES[iF];
+  if (!cah2.traits.length) { r.className = 'result bad'; r.textContent = "Écris d'abord les formes ✏️"; return; }
+  const b = cah2.verifier();
+  r.className = 'result ' + (b.reussies === b.ecrites ? 'good' : b.reussies >= b.ecrites / 2 ? 'mid' : 'bad');
+  r.textContent = `${b.reussies} forme${b.reussies > 1 ? 's' : ''} réussie${b.reussies > 1 ? 's' : ''} sur ${b.ecrites} écrite${b.ecrites > 1 ? 's' : ''} ${b.reussies === b.ecrites ? '🏆' : ''} — Le modèle est en vert dans chaque case.`;
+  if (b.ecrites >= 6 && b.reussies >= b.ecrites * 0.7) { P.formes[L[0]] = true; sauver(); r.textContent += ' Lettre terminée ✔'; }
+};
+boutonReset('reset-formes', '⚠️ Sûr ? Touche encore pour tout effacer', () => { P.formes = {}; P.dicteeFormes = {}; grille2(); });
+
+// Dictée des formes : « Bâ — au milieu »
+const dict2 = Ardoise(document.getElementById('d2-canvas'), document.getElementById('d2-box'));
+dict2.taille = 0.5;
+const D2 = { serie: [], i: 0, score: 0, verifie: false };
+function dictee2Demarrer() {
+  const toutes = [];
+  LETTRES.forEach((L, i) => formesDe(L[0]).forEach(f => { if (f[0] !== 'isolee') toutes.push({ i, pos: f[0], forme: f[1] }); }));
+  const poids = q => 1 + (P.dicteeFormes[LETTRES[q.i][0] + q.pos] || 0);
+  const serie = [], vues = new Set();
+  while (serie.length < 10) {
+    const total = toutes.reduce((t, q) => t + poids(q), 0);
+    let r = Math.random() * total, k = 0;
+    while (r >= poids(toutes[k])) { r -= poids(toutes[k]); k++; }
+    const q = toutes.splice(k, 1)[0];
+    if (!vues.has(q.i)) { serie.push(q); vues.add(q.i); }   // une lettre ne revient pas deux fois dans la série
+  }
+  D2.serie = serie; D2.i = 0; D2.score = 0;
+  document.getElementById('d2-restart').classList.add('hidden');
+  dictee2Question();
+}
+const LIB = { debut: 'au début', milieu: 'au milieu', fin: 'à la fin' };
+function dictee2Question() {
+  const q = D2.serie[D2.i], L = LETTRES[q.i]; D2.verifie = false;
+  dict2.modele = q.forme; dict2.mode = 'vide'; dict2.revele = false; dict2.effacer(); dict2.dimensionner();
+  document.getElementById('d2-consigne').innerHTML = `Écris la lettre <span class="pos">${LIB[q.pos]}</span> d'un mot`;
+  document.getElementById('d2-answer').innerHTML = '';
+  document.getElementById('d2-next').classList.add('hidden');
+  document.getElementById('d2-score').textContent = `Question ${D2.i + 1} / ${D2.serie.length} • Score : ${D2.score}`;
+  setTimeout(() => jouer(L[2], document.getElementById('d2-play'), 'lettres/' + pad(q.i + 1)), 250);
+}
+document.getElementById('d2-play').onclick = function () { const q = D2.serie[D2.i]; if (q) jouer(LETTRES[q.i][2], this, 'lettres/' + pad(q.i + 1)); };
+document.getElementById('d2-clear').onclick = () => { if (D2.verifie) return; dict2.effacer(); document.getElementById('d2-answer').innerHTML = ''; };
+document.getElementById('d2-next').onclick = () => { D2.i++; dictee2Question(); };
+document.getElementById('d2-restart').onclick = dictee2Demarrer;
+document.getElementById('d2-check').onclick = () => {
+  if (D2.verifie || !D2.serie.length) return;
+  const q = D2.serie[D2.i], L = LETTRES[q.i], ans = document.getElementById('d2-answer');
+  if (!dict2.traits.length) { ans.innerHTML = "<small>Écris d'abord la forme ✏️</small>"; return; }
+  D2.verifie = true; dict2.revele = true; dict2.dessiner();
+  const sc = dict2.score(), ok = sc >= 45, cle = L[0] + q.pos;
+  P.dicteeFormes[cle] = Math.max(0, (P.dicteeFormes[cle] || 0) + (ok ? -1 : 1)); sauver();
+  if (ok) D2.score++;
+  ans.innerHTML = `<div class="w ar">${q.forme}</div><small>${ok ? (sc >= 80 ? '⭐⭐⭐' : sc >= 60 ? '⭐⭐' : '⭐') + ' Bravo !' : '✘ Pas encore.'} C'était <b>${L[1]} ${LIB[q.pos]}</b>. La forme est en vert sur ton tracé : compare.</small>`;
+  document.getElementById('d2-score').textContent = `Question ${D2.i + 1} / ${D2.serie.length} • Score : ${D2.score}`;
+  if (D2.i < D2.serie.length - 1) document.getElementById('d2-next').classList.remove('hidden');
+  else {
+    const n = D2.serie.length, note = D2.score / n;
+    const msg = note === 1 ? '🏆 Parfait, bravo !' : note >= 0.8 ? '🎉 Très bien, presque parfait !' : note >= 0.5 ? '👍 Pas mal, recommence pour faire mieux !' : '💪 Continue, retravaille les formes dans « Écrire les formes ».';
+    document.getElementById('d2-score').textContent = `Terminé ! Score : ${D2.score} / ${n} — ${msg}`;
+    document.getElementById('d2-restart').classList.remove('hidden');
+    if (note >= 0.8) feteReussite(note === 1);
+  }
+};
+document.getElementById('d2-save').onclick = () => { const q = D2.serie[D2.i]; if (q) enregistrer(dict2, `Dictée — ${LETTRES[q.i][1]} ${LIB[q.pos]}`, `dictee-formes-${D2.i + 1}.png`); };
 
 /* =====================================================================
    DÉMARRAGE : attendre la police arabe avant de dessiner sur l'ardoise
