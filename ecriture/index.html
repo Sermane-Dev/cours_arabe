@@ -292,7 +292,7 @@
 
   <!-- ===================== DICTÉE DES LETTRES ===================== -->
   <section id="v-dictee" class="hidden">
-    <div class="hint">🎧 <b>Dictée des lettres :</b> écoute le nom de la lettre, écris-la <b>seule</b> sur l'ardoise, puis vérifie. Une série = 10 lettres différentes. Les lettres ratées reviennent plus souvent.</div>
+    <div class="hint">🎧 <b>Dictée des lettres :</b> écoute le nom de la lettre, écris-la <b>seule</b> sur l'ardoise, <b>où tu veux</b> (la ligne grise t'aide à garder le bon niveau), puis vérifie. Une série = 10 lettres différentes. Les lettres ratées reviennent plus souvent.</div>
     <div class="card quiz">
       <div class="score" id="d-score"></div>
       <button class="big-play" id="d-play">🔊 Écouter la lettre</button>
@@ -450,8 +450,30 @@ function Ardoise(canvas, box) {
     const q = p.getContext('2d'); q.fillStyle = '#94a3b8'; q.beginPath(); q.arc(3.5, 3.5, 1.6, 0, Math.PI * 2); q.fill();
     return A.ctx.createPattern(p, 'repeat');
   };
-  A.texteModele = function (ctx, style) {
-    ctx.save(); ctx.font = A.police(); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.direction = 'rtl';
+  // Recalage (dictées) : le modèle est déplacé et mis à l'échelle sur l'écriture de l'élève,
+  // pour qu'une lettre juste mais écrite à côté du centre ne soit pas comptée fausse.
+  A.recaler = false;
+  A.cadreModele = function () {
+    const k = 0.5, W = Math.ceil(A.w * k), H = Math.ceil(A.h * k);
+    const t = document.createElement('canvas'); t.width = W; t.height = H;
+    const g = t.getContext('2d'); g.scale(k, k);
+    g.font = A.police(); g.textAlign = 'center'; g.direction = 'rtl'; g.fillStyle = '#000'; g.fillText(A.modele, A.w / 2, A.ligne());
+    const d = g.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 60) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    return x1 < 0 ? null : { x0: x0 / k, y0: y0 / k, x1: (x1 + 1) / k, y1: (y1 + 1) / k };
+  };
+  A.transfo = function () {
+    if (!A.recaler || !A.traits.length) return null;
+    const m = A.cadreModele(); if (!m) return null;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    A.traits.forEach(t => t.forEach(([x, y]) => { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }));
+    const mw = Math.max(m.x1 - m.x0, 10), mh = Math.max(m.y1 - m.y0, 10), iw = Math.max(x1 - x0, 10), ih = Math.max(y1 - y0, 10);
+    const ech = Math.min(1.8, Math.max(0.55, Math.sqrt((iw * ih) / (mw * mh))));
+    return { ech, cxm: (m.x0 + m.x1) / 2, cym: (m.y0 + m.y1) / 2, cxi: (x0 + x1) / 2, cyi: (y0 + y1) / 2 };
+  };
+  A.placer = function (ctx, T) { if (T) { ctx.translate(T.cxi, T.cyi); ctx.scale(T.ech, T.ech); ctx.translate(-T.cxm, -T.cym); } };
+  A.texteModele = function (ctx, style, T) {
+    ctx.save(); A.placer(ctx, T); ctx.font = A.police(); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.direction = 'rtl';
     ctx.fillStyle = style; ctx.fillText(A.modele, A.w / 2, A.ligne()); ctx.restore();
   };
   A.dessiner = function () {
@@ -460,7 +482,7 @@ function Ardoise(canvas, box) {
     const c = A.ctx; c.strokeStyle = '#0f172a'; c.lineCap = 'round'; c.lineJoin = 'round';
     c.lineWidth = Math.max(6, A.h * 0.035);
     A.traits.forEach(t => tracer(c, t));
-    if (A.revele && A.modele) A.texteModele(A.ctx, 'rgba(22, 163, 74, 0.35)');
+    if (A.revele && A.modele) A.texteModele(A.ctx, 'rgba(22, 163, 74, 0.35)', A.transfo());
   };
   A.effacer = function () { A.traits = []; A.revele = false; A.dessiner(); };
   function pos(e) { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
@@ -473,7 +495,8 @@ function Ardoise(canvas, box) {
     if (!A.traits.length || !A.modele) return null;
     const W = 200, H = Math.round(200 * A.h / A.w), k = W / A.w;
     const m = document.createElement('canvas'); m.width = W; m.height = H;
-    const mc = m.getContext('2d'); mc.scale(k, k); A.texteModele(mc, '#000');
+    const T = A.transfo();
+    const mc = m.getContext('2d'); mc.scale(k, k); A.texteModele(mc, '#000', T);
     const d = document.createElement('canvas'); d.width = W; d.height = H;
     const dc = d.getContext('2d'); dc.scale(k, k); dc.strokeStyle = '#000'; dc.lineCap = 'round'; dc.lineJoin = 'round';
     const ep = Math.max(6, A.h * 0.035);
@@ -485,8 +508,8 @@ function Ardoise(canvas, box) {
     for (let i = 3; i < md.length; i += 4) if (md[i] > 100) { mod++; if (dd[i] > 100) couvert++; }
     // modèle élargi pour mesurer si l'encre reste sur le modèle
     const m2 = document.createElement('canvas'); m2.width = W; m2.height = H;
-    const m2c = m2.getContext('2d'); m2c.scale(k, k); m2c.font = A.police(); m2c.textAlign = 'center'; m2c.direction = 'rtl';
-    m2c.lineWidth = ep * 2.6; m2c.strokeStyle = '#000'; m2c.fillStyle = '#000'; m2c.lineJoin = 'round';
+    const m2c = m2.getContext('2d'); m2c.scale(k, k); A.placer(m2c, T); m2c.font = A.police(); m2c.textAlign = 'center'; m2c.direction = 'rtl';
+    m2c.lineWidth = ep * 2.6 / (T ? T.ech : 1); m2c.strokeStyle = '#000'; m2c.fillStyle = '#000'; m2c.lineJoin = 'round';
     m2c.fillText(A.modele, A.w / 2, A.ligne()); m2c.strokeText(A.modele, A.w / 2, A.ligne());
     const e2 = document.createElement('canvas'); e2.width = W; e2.height = H;
     const ec = e2.getContext('2d'); ec.scale(k, k); ec.strokeStyle = '#000'; ec.lineCap = 'round'; ec.lineJoin = 'round'; ec.lineWidth = ep;
@@ -908,8 +931,18 @@ function feteReussite(parfait) {
   })(debut);
 }
 
+// Correction d'une dictée : on compare l'écriture à TOUTES les lettres possibles.
+// C'est juste si la lettre demandée est la mieux reconnue (à 1 point près) avec au moins 40 % ; un point en trop ou en moins compte.
+function corrigerDictee(A, cible, candidats) {
+  const garde = A.modele; let s = 0, meilleur = 0, proche = null;
+  candidats.forEach(c => { A.modele = c; const v = A.score() || 0; if (c === cible) s = v; else if (v > meilleur) { meilleur = v; proche = c; } });
+  A.modele = garde;
+  return { s, ok: s >= 40 && s >= meilleur - 1, proche };
+}
+
 // Dictée des lettres (module 1) : séries de 10 lettres différentes, les lettres ratées reviennent plus souvent
 const dict = Ardoise(document.getElementById('d-canvas'), document.getElementById('d-box'));
+dict.recaler = true;
 const D = { serie: [], i: 0, score: 0, verifie: false };
 function poidsLettre(L) { const r = (P.dictee || {})[L[0]] || 0; return Math.max(1, 1 + r); }
 function dicteeDemarrer() {
@@ -946,12 +979,13 @@ document.getElementById('d-check').onclick = () => {
   const iLet = D.serie[D.i], L = LETTRES[iLet], ans = document.getElementById('d-answer');
   if (!dict.traits.length) { ans.innerHTML = "<small>Écris d'abord la lettre ✏️</small>"; return; }
   D.verifie = true; dict.revele = true; dict.dessiner();
-  const s = dict.score(), ok = s >= 45;
+  const { s, ok, proche } = corrigerDictee(dict, L[0], LETTRES.map(x => x[0]));
   P.dictee = P.dictee || {};
   P.dictee[L[0]] = Math.max(0, (P.dictee[L[0]] || 0) + (ok ? -1 : 1)); sauver();
   if (ok) D.score++;
   const etoiles = s >= 80 ? '⭐⭐⭐' : s >= 60 ? '⭐⭐' : '⭐';
-  ans.innerHTML = `<div class="w ar">${L[0]}</div><small>${ok ? etoiles + ' Bravo !' : '✘ Pas encore.'} C'était <b>${L[1]}</b>. La lettre est en vert sur ton tracé : compare.</small>`;
+  const ressemble = !ok && proche ? ` Ton tracé ressemble plutôt à <span class="ar" style="font-size: 20px;">${proche}</span>.` : '';
+  ans.innerHTML = `<div class="w ar">${L[0]}</div><small>${ok ? etoiles + ' Bravo !' : '✘ Pas encore.'} C'était <b>${L[1]}</b>.${ressemble} La lettre est en vert sur ton tracé : compare.</small>`;
   document.getElementById('d-score').textContent = `Lettre ${D.i + 1} / ${D.serie.length} • Score : ${D.score}`;
   afficherStatsDictee();
   if (D.i < D.serie.length - 1) document.getElementById('d-next').classList.remove('hidden');
@@ -1018,7 +1052,7 @@ boutonReset('reset-formes', '⚠️ Sûr ? Touche encore pour tout effacer', () 
 
 // Dictée des formes : « Bâ — au milieu »
 const dict2 = Ardoise(document.getElementById('d2-canvas'), document.getElementById('d2-box'));
-dict2.taille = 0.5;
+dict2.taille = 0.5; dict2.recaler = true;
 const D2 = { serie: [], i: 0, score: 0, verifie: false };
 function dictee2Demarrer() {
   const toutes = [];
@@ -1055,7 +1089,8 @@ document.getElementById('d2-check').onclick = () => {
   const q = D2.serie[D2.i], L = LETTRES[q.i], ans = document.getElementById('d2-answer');
   if (!dict2.traits.length) { ans.innerHTML = "<small>Écris d'abord la forme ✏️</small>"; return; }
   D2.verifie = true; dict2.revele = true; dict2.dessiner();
-  const sc = dict2.score(), ok = sc >= 45, cle = L[0] + q.pos;
+  const formesPos = LETTRES.map(x => formesDe(x[0]).find(f => f[0] === q.pos)).filter(Boolean).map(f => f[1]);
+  const { s: sc, ok } = corrigerDictee(dict2, q.forme, formesPos), cle = L[0] + q.pos;
   P.dicteeFormes[cle] = Math.max(0, (P.dicteeFormes[cle] || 0) + (ok ? -1 : 1)); sauver();
   if (ok) D2.score++;
   ans.innerHTML = `<div class="w ar">${q.forme}</div><small>${ok ? (sc >= 80 ? '⭐⭐⭐' : sc >= 60 ? '⭐⭐' : '⭐') + ' Bravo !' : '✘ Pas encore.'} C'était <b>${L[1]} ${LIB[q.pos]}</b>. La forme est en vert sur ton tracé : compare.</small>`;
