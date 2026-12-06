@@ -27,6 +27,13 @@
     header .row { max-width: 980px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
     header h1 { font-size: 19px; font-weight: 800; }
     header a { color: #e0f2fe; font-size: 12.5px; font-weight: 600; text-decoration: none; }
+    .parcours { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px; margin-top: 12px; scrollbar-width: thin; }
+    .mod { flex: 0 0 auto; border: 2px solid var(--bord); border-radius: 12px; padding: 6px 10px; font-size: 11.5px; color: #475569; background: #fff; line-height: 1.35; }
+    .mod b { display: block; font-size: 12px; color: #0f172a; }
+    .mod .ar { font-family: "Noto Naskh Arabic", serif; font-size: 14px; direction: rtl; unicode-bidi: isolate; }
+    .mod.on { border-color: var(--orange); background: #fff7ed; }
+    .mod.lock { opacity: .55; }
+    .mod.lock b::after { content: ' 🔒'; }
     .tabs { display: flex; gap: 8px; margin: 14px 0; flex-wrap: wrap; }
     .tab { flex: 1; min-width: 150px; padding: 11px 12px; border-radius: 12px; border: 2px solid var(--bord); background: #fff; font-size: 14.5px; font-weight: 700; color: #334155; }
     .tab.on { border-color: var(--bleu); background: var(--bleu-c); color: var(--bleu-f); }
@@ -145,14 +152,25 @@
 </header>
 
 <div class="wrap">
+  <!-- Parcours : un module par grande étape du manuel -->
+  <div class="parcours">
+    <div class="mod on"><b>Module 1</b>L'alphabet : les 28 lettres</div>
+    <div class="mod lock"><b>Module 2</b>Les voyelles <span class="ar">بَ بِ بُ</span></div>
+    <div class="mod lock"><b>Module 3</b>Les prolongations <span class="ar">بَا بِي بُو</span></div>
+    <div class="mod lock"><b>Module 4</b>Le Soukoûn <span class="ar">بْ</span></div>
+    <div class="mod lock"><b>Module 5</b>La Chadda <span class="ar">بّ</span></div>
+    <div class="mod lock"><b>Module 6</b>Le Tanwîn <span class="ar">بٌ بٍ بًا</span></div>
+    <div class="mod lock"><b>Module 7</b>L'article <span class="ar">ٱلْ</span></div>
+  </div>
   <div class="tabs">
     <button class="tab on" data-view="v-lettres">✍️ Écrire les lettres</button>
     <button class="tab" data-view="v-sons">👂 Sons difficiles</button>
+    <button class="tab" data-view="v-dictee">🎧 Dictée des lettres</button>
   </div>
 
   <!-- ===================== MODULE 1 : LES 28 LETTRES ===================== -->
   <section id="v-lettres">
-    <div class="hint">💡 <b>Module 1 : les 28 lettres seules.</b> Choisis une lettre. Pour chacune : <b>1. Repasser</b> sur les pointillés → <b>2. Copier</b> le modèle → <b>3. Écrire seul</b> après l'avoir écoutée → <b>📓 Cahier</b> : une page de lignes pour l'écrire plusieurs fois. On écrit toujours <b>de droite à gauche</b>.</div>
+    <div class="hint">💡 <b>Module 1 : les 28 lettres seules.</b> Choisis une lettre. Pour chacune : <b>1. Repasser</b> une fois sur les pointillés → <b>2. 📓 Cahier</b> : une page de lignes pour la repasser puis l'écrire seul plusieurs fois, et enregistrer ton travail. On écrit toujours <b>de droite à gauche</b>.</div>
     <div class="letters" id="grid"></div>
     <div class="reset-zone"><span id="bilan-lettres"></span><button class="reset" id="reset-lettres">🔄 Tout réinitialiser (les 28 lettres)</button></div>
   </section>
@@ -165,9 +183,8 @@
     </div>
     <div class="levels">
       <button class="lvl" data-l="1"><b>1</b>Repasser</button>
-      <button class="lvl" data-l="2"><b>2</b>Copier</button>
-      <button class="lvl" data-l="3"><b>3</b>Écrire seul</button>
-      <button class="lvl cahier" data-l="4"><b>📓</b>Cahier</button>
+      <!-- « Copier » et « Écrire seul » mis de côté (retour de l'élève : déroutant sur téléphone). Le code reste en place. -->
+      <button class="lvl cahier" data-l="4"><b>2 📓</b>Cahier</button>
     </div>
     <div class="tip" id="ex-tip"></div>
     <div id="cahier-zone" class="hidden">
@@ -195,7 +212,6 @@
       <button class="subtab on" data-sub="s-ecouter">1. Écouter et comparer</button>
       <button class="subtab" data-sub="s-syl" data-quiz="syl">2. Syllabes</button>
       <button class="subtab" data-sub="s-mot" data-quiz="mot">3. Mots</button>
-      <button class="subtab" data-sub="s-dictee">4. Dictée</button>
     </div>
 
     <div id="s-ecouter">
@@ -215,17 +231,24 @@
       <div class="reset-zone"><button class="reset" id="reset-sons">🔄 Effacer mes résultats des sons difficiles</button></div>
     </div>
 
-    <div id="s-dictee" class="hidden card quiz">
-      <div class="score" id="d-score">Écoute le mot, écris-le, puis vérifie.</div>
-      <button class="big-play" id="d-play">🔊 Écouter le mot</button>
-      <div class="canvas-box word" id="d-box"><canvas id="d-canvas"></canvas></div>
+  </section>
+
+  <!-- ===================== DICTÉE DES LETTRES ===================== -->
+  <section id="v-dictee" class="hidden">
+    <div class="hint">🎧 <b>Dictée des lettres :</b> écoute le nom de la lettre, écris-la <b>seule</b> sur l'ardoise, puis vérifie. Une série = 10 lettres différentes. Les lettres ratées reviennent plus souvent.</div>
+    <div class="card quiz">
+      <div class="score" id="d-score"></div>
+      <button class="big-play" id="d-play">🔊 Écouter la lettre</button>
+      <div class="canvas-box letter" id="d-box" style="max-width: 520px; margin: 0 auto;"><canvas id="d-canvas"></canvas></div>
       <div class="answer" id="d-answer"></div>
       <div class="actions">
         <button id="d-clear">🧽 Effacer</button>
         <button class="primary" id="d-check">✔ Vérifier</button>
-        <button id="d-next">Mot suivant →</button>
+        <button id="d-next" class="hidden">Lettre suivante →</button>
+        <button id="d-restart" class="hidden">🔁 Nouvelle série</button>
         <button id="d-save">📷 Enregistrer mon travail</button>
       </div>
+      <div class="stats" id="d-stats"></div>
     </div>
   </section>
 
@@ -303,6 +326,7 @@ const CLE = 'atelier-ecriture-v1';
 let P = { lettres: {}, confusions: {}, reco: {} };
 try { const s = localStorage.getItem(CLE); if (s) P = Object.assign(P, JSON.parse(s)); } catch (e) {}
 function sauver() { try { localStorage.setItem(CLE, JSON.stringify(P)); } catch (e) {} }
+const ETAPES = [1, 4];   // 1 = Repasser, 4 = Cahier
 function niveauFait(l, n) { return !!(P.lettres[l] && P.lettres[l][n]); }
 function marquer(l, n) { P.lettres[l] = P.lettres[l] || {}; P.lettres[l][n] = true; sauver(); }
 
@@ -526,9 +550,9 @@ const cah = Cahier(document.getElementById('c-canvas'), document.getElementById(
    NAVIGATION
    ===================================================================== */
 function montrer(id) {
-  ['v-lettres', 'v-exercice', 'v-sons'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== id));
+  ['v-lettres', 'v-exercice', 'v-sons', 'v-dictee'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== id));
   if (id === 'v-exercice') { ard.dimensionner(); if (niv === 4) cah.dimensionner(); }
-  if (id === 'v-sons' && sousVue === 's-dictee') dict.dimensionner();
+  if (id === 'v-dictee') { dict.dimensionner(); if (!D.serie.length) dicteeDemarrer(); }
 }
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
@@ -540,12 +564,12 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
    ===================================================================== */
 function grille() {
   document.getElementById('grid').innerHTML = LETTRES.map((L, i) => {
-    const d = [1, 2, 3, 4].map(n => `<i class="${niveauFait(L[0], n) ? 'ok' : ''}"></i>`).join('');
-    const tout = [1, 2, 3].every(n => niveauFait(L[0], n));
+    const d = ETAPES.map(n => `<i class="${niveauFait(L[0], n) ? 'ok' : ''}"></i>`).join('');
+    const tout = ETAPES.every(n => niveauFait(L[0], n));
     return `<button class="lbtn ${tout ? 'done' : ''}" data-i="${i}"><span class="g">${L[0]}</span><span class="n">${L[1]}</span><span class="dots">${d}</span></button>`;
   }).join('');
   document.querySelectorAll('.lbtn').forEach(b => b.onclick = () => ouvrir(+b.dataset.i));
-  const finies = LETTRES.filter(L => [1, 2, 3].every(n => niveauFait(L[0], n))).length;
+  const finies = LETTRES.filter(L => ETAPES.every(n => niveauFait(L[0], n))).length;
   document.getElementById('bilan-lettres').textContent = `Lettres terminées : ${finies} / 28`;
 }
 
@@ -570,7 +594,7 @@ const ard = Ardoise(document.getElementById('ex-canvas'), document.getElementByI
 let iL = 0, niv = 1;
 function ouvrir(i, n) {
   iL = i; const L = LETTRES[i];
-  niv = n || ([1, 2, 3].find(k => !niveauFait(L[0], k)) || 1);
+  niv = n || (ETAPES.find(k => !niveauFait(L[0], k)) || 1);
   document.getElementById('ex-g').textContent = L[0];
   document.getElementById('ex-n').innerHTML = `${L[1]}<small>Lettre ${i + 1} / 28</small>`;
   document.getElementById('ex-model-g').textContent = L[0];
@@ -626,7 +650,7 @@ document.getElementById('ex-check').onclick = () => {
   if (s >= seuil) {
     r.className = 'result good'; r.textContent = `${etoiles} Bravo ! (${s} %) — Le modèle est en vert : compare.`;
     marquer(L[0], niv); majNiveaux();
-    if (niv < 3) r.textContent += ' Niveau suivant débloqué 🔓';
+    if (niv === 1) r.textContent += ' Passe maintenant au 📓 Cahier.';
   } else {
     r.className = 'result ' + (s >= 30 ? 'mid' : 'bad');
     r.textContent = `${etoiles || '💪'} ${s} % — Regarde le modèle en vert et recommence.`;
@@ -692,10 +716,9 @@ document.querySelectorAll('.subtab').forEach(t => t.onclick = () => {
   sousVue = t.dataset.sub;
   document.querySelectorAll('.subtab').forEach(x => x.classList.toggle('on', x === t));
   const quiz = t.dataset.quiz;
-  ['s-ecouter', 's-dictee'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== sousVue));
+  ['s-ecouter'].forEach(v => document.getElementById(v).classList.toggle('hidden', v !== sousVue));
   document.getElementById('s-reco').classList.toggle('hidden', !quiz);
   if (quiz && (Q.type !== quiz || !Q.items.length)) { Q.type = quiz; quizDemarrer(); }
-  if (sousVue === 's-dictee') { dict.dimensionner(); if (!D.mot) dicteeSuivante(); }
 });
 
 // 1. Écouter et comparer
@@ -810,30 +833,62 @@ function feteReussite(parfait) {
   })(debut);
 }
 
-// 3. Dictée — mots des sons difficiles, plus souvent ceux des sons ratés
+// Dictée des lettres (module 1) : séries de 10 lettres différentes, les lettres ratées reviennent plus souvent
 const dict = Ardoise(document.getElementById('d-canvas'), document.getElementById('d-box'));
-dict.taille = 0.42;
-const D = { mot: null, n: 0 };
-function dicteeSuivante() {
-  const mots = MOTS, sac = [];
-  mots.forEach(it => { for (let k = 0; k < poids(it); k++) sac.push(it); });
-  let it; do { it = sac[Math.floor(Math.random() * sac.length)]; } while (D.mot && it === D.mot && mots.length > 1);
-  D.mot = it; D.n++;
-  dict.modele = it.txt; dict.mode = 'vide'; dict.effacer(); dict.dimensionner();
-  document.getElementById('d-answer').innerHTML = '';
-  document.getElementById('d-score').textContent = `Mot ${D.n} • Écoute, écris, puis vérifie.`;
-  setTimeout(() => jouer(it.txt, document.getElementById('d-play'), it.id), 250);
+const D = { serie: [], i: 0, score: 0, verifie: false };
+function poidsLettre(L) { const r = (P.dictee || {})[L[0]] || 0; return Math.max(1, 1 + r); }
+function dicteeDemarrer() {
+  const reste = LETTRES.map((L, i) => i), serie = [];
+  while (serie.length < 10) {
+    const total = reste.reduce((t, i) => t + poidsLettre(LETTRES[i]), 0);
+    let r = Math.random() * total, k = 0;
+    while (r >= poidsLettre(LETTRES[reste[k]])) { r -= poidsLettre(LETTRES[reste[k]]); k++; }
+    serie.push(reste.splice(k, 1)[0]);
+  }
+  D.serie = serie; D.i = 0; D.score = 0;
+  document.getElementById('d-restart').classList.add('hidden');
+  dicteeQuestion();
 }
-document.getElementById('d-play').onclick = function () { if (D.mot) jouer(D.mot.txt, this, D.mot.id); };
-document.getElementById('d-clear').onclick = () => { dict.effacer(); document.getElementById('d-answer').innerHTML = ''; };
-document.getElementById('d-next').onclick = dicteeSuivante;
+function dicteeQuestion() {
+  const iLet = D.serie[D.i], L = LETTRES[iLet]; D.verifie = false;
+  dict.modele = L[0]; dict.mode = 'vide'; dict.revele = false; dict.effacer(); dict.dimensionner();
+  document.getElementById('d-answer').innerHTML = '';
+  document.getElementById('d-next').classList.add('hidden');
+  document.getElementById('d-score').textContent = `Lettre ${D.i + 1} / ${D.serie.length} • Score : ${D.score}`;
+  setTimeout(() => jouer(L[2], document.getElementById('d-play'), 'lettres/' + pad(iLet + 1)), 250);
+  afficherStatsDictee();
+}
+function afficherStatsDictee() {
+  const d = P.dictee || {}, durs = Object.entries(d).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  document.getElementById('d-stats').innerHTML = durs.length ? 'Lettres à retravailler : ' + durs.map(([l, v]) => `<span class="ar">${l}</span> ×${v}`).join(' • ') : '';
+}
+document.getElementById('d-play').onclick = function () { const iLet = D.serie[D.i]; if (iLet !== undefined) jouer(LETTRES[iLet][2], this, 'lettres/' + pad(iLet + 1)); };
+document.getElementById('d-clear').onclick = () => { if (D.verifie) return; dict.effacer(); document.getElementById('d-answer').innerHTML = ''; };
+document.getElementById('d-next').onclick = () => { D.i++; dicteeQuestion(); };
+document.getElementById('d-restart').onclick = dicteeDemarrer;
 document.getElementById('d-check').onclick = () => {
-  const it = D.mot; if (!it) return;
-  if (!dict.traits.length) { document.getElementById('d-answer').innerHTML = "<small>Écris d'abord le mot ✏️</small>"; return; }
-  dict.revele = true; dict.dessiner();
-  document.getElementById('d-answer').innerHTML = `<div class="w ar">${surligner(it.txt, it.cible)}</div><small>Le mot est en vert sur ton tracé : compare ! — ${it.sens}. La lettre difficile est en orange.</small>`;
+  if (D.verifie || !D.serie.length) return;
+  const iLet = D.serie[D.i], L = LETTRES[iLet], ans = document.getElementById('d-answer');
+  if (!dict.traits.length) { ans.innerHTML = "<small>Écris d'abord la lettre ✏️</small>"; return; }
+  D.verifie = true; dict.revele = true; dict.dessiner();
+  const s = dict.score(), ok = s >= 45;
+  P.dictee = P.dictee || {};
+  P.dictee[L[0]] = Math.max(0, (P.dictee[L[0]] || 0) + (ok ? -1 : 1)); sauver();
+  if (ok) D.score++;
+  const etoiles = s >= 80 ? '⭐⭐⭐' : s >= 60 ? '⭐⭐' : '⭐';
+  ans.innerHTML = `<div class="w ar">${L[0]}</div><small>${ok ? etoiles + ' Bravo !' : '✘ Pas encore.'} C'était <b>${L[1]}</b>. La lettre est en vert sur ton tracé : compare.</small>`;
+  document.getElementById('d-score').textContent = `Lettre ${D.i + 1} / ${D.serie.length} • Score : ${D.score}`;
+  afficherStatsDictee();
+  if (D.i < D.serie.length - 1) document.getElementById('d-next').classList.remove('hidden');
+  else {
+    const n = D.serie.length, note = D.score / n;
+    const msg = note === 1 ? '🏆 Parfait, bravo !' : note >= 0.8 ? '🎉 Très bien, presque parfait !' : note >= 0.5 ? '👍 Pas mal, recommence pour faire mieux !' : '💪 Continue, retravaille les lettres dans « Écrire les lettres ».';
+    document.getElementById('d-score').textContent = `Terminé ! Score : ${D.score} / ${n} — ${msg}`;
+    document.getElementById('d-restart').classList.remove('hidden');
+    if (note >= 0.8) feteReussite(note === 1);
+  }
 };
-document.getElementById('d-save').onclick = () => { if (D.mot) enregistrer(dict, `Dictée — ${D.mot.sens}`, `dictee-${D.n}.png`); };
+document.getElementById('d-save').onclick = () => { const iLet = D.serie[D.i]; if (iLet !== undefined) enregistrer(dict, `Dictée — ${LETTRES[iLet][1]}`, `dictee-${D.i + 1}.png`); };
 
 /* =====================================================================
    DÉMARRAGE : attendre la police arabe avant de dessiner sur l'ardoise
