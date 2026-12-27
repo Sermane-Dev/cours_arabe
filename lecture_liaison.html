@@ -80,7 +80,7 @@
       <div><b>2. ✂️ La prolongation tombe</b>devant ٱلْ : <span class="ar">فِي ٱلْبَيْتِ</span> « fi<b style="display:inline">l</b>-bayt », pas « fî al-bayt ».</div>
       <div><b>3. ✋ Hamza visible = pas de liaison</b><span class="ar">قَالَ أَحْمَدُ</span> « qâla <b style="display:inline">a</b>ḥmad » : je dis bien le « a ».</div>
     </div>
-    <div class="legende"><span><span class="ar" style="color:#94a3b8">ٱ</span> gris = je ne le prononce pas</span><span><span class="ar" style="color:#1d4ed8">لْ</span> bleu = Lâm prononcé 🌙</span><span><span class="ar" style="color:#ea580c">شّ</span> orange = lettre solaire ☀️</span></div>
+    <div class="legende"><span><span class="ar" style="color:#94a3b8">ٱ</span> gris = je ne le prononce pas (Alif, Lâm solaire, prolongation qui tombe)</span><span><span class="ar" style="color:#1d4ed8">لْ</span> bleu = Lâm prononcé 🌙</span><span><span class="ar" style="color:#ea580c">شّ</span> orange = lettre solaire ☀️</span></div>
     <div class="consigne">🎯 Le défi : je lis <b>seul, à voix haute</b>. Ensuite je touche pour <b>écouter</b> et voir la bonne lecture. Puis je dis honnêtement : ✅ j'ai bien lu, ou 🔁 à revoir.</div>
   </div>
 
@@ -157,6 +157,8 @@
     while (i < t.length) {
       if (t[i] === 'ٱ' && t[i + 1] === 'ل') {
         const debut = t.slice(0, i).replace(/<[^>]+>/g, '').trim() === '';
+        // ✂️ une prolongation juste avant l'article (فِي، عَلَى، إِلَى، أَبُو…) ne se dit pas : en gris aussi
+        if (!debut) out = out.replace(/([اىوي])((?:<\/q>)?\s*)$/, '<span class="muet">$1</span>$2');
         out += debut ? 'ٱ' : '<span class="muet">ٱ</span>';
         let j = i + 2;
         if (t[j] === 'ْ') { out += '<span class="lamon">لْ</span>'; i = j + 1; continue; }

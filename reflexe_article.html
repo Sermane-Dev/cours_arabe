@@ -142,7 +142,9 @@
       MOTS[id] = { alifOn, lamOn, q: E.q, texte: avant + 'ٱ' + lam + suite };
       // lettre solaire (1ʳᵉ lettre de la suite) en orange
       const s1 = lamOn ? suite : `<span class="sol">${suite.slice(0, 1)}</span>${suite.slice(1)}`;
-      const mot = `${avant}<span class="${alifOn ? 'a-on' : 'a-off'}">ٱ</span><span class="${lamOn ? 'l-on' : 'l-off'}">${lam}</span>${s1}`;
+      // ✂️ prolongation qui tombe à la fin du mot d'avant (فِي، عَلَى، إِلَى) : grisée aussi
+      const av = avant.replace(/([اىوي])(\s*)$/, '<span class="a-off">$1</span>$2');
+      const mot = `${av}<span class="${alifOn ? 'a-on' : 'a-off'}">ٱ</span><span class="${lamOn ? 'l-on' : 'l-off'}">${lam}</span>${s1}`;
       const ex = [];
       ex.push(alifOn ? '🟢 Rien devant : je dis « a ».' : '⚪ Quelque chose devant : j\'oublie le Alif.');
       if (E.q.includes('lam')) ex.push(lamOn ? '🔵 Soukoûn : je prononce le Lâm.' : '🟠 Chadda : j\'oublie le Lâm, je double la lettre.');
