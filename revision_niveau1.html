@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Révision Niveau 1 — Une règle, tout de suite la pratique</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&family=Inter:wght@400;600;700;800&display=swap');
+    :root { --bleu: #1d4ed8; --orange: #ea580c; --vert: #16a34a; --rouge: #dc2626; --fond: #f1f5f9; --bord: #e2e8f0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--fond); color: #0f172a; }
+    .ar { font-family: 'Noto Naskh Arabic', serif; direction: rtl; unicode-bidi: isolate; }
+
+    /* Barre du haut */
+    .top { position: fixed; top: 0; left: 0; right: 0; z-index: 10; background: #0f172a; color: #fff; padding: 8px 14px; display: flex; align-items: center; gap: 10px; }
+    .top a { color: #cbd5e1; text-decoration: none; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .top .ti { font-size: 13px; font-weight: 800; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .top .cpt { font-size: 12px; font-weight: 800; background: #1e293b; border-radius: 9999px; padding: 3px 10px; white-space: nowrap; }
+    .barre { position: fixed; top: 38px; left: 0; right: 0; height: 4px; background: #1e293b; z-index: 10; }
+    .barre i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #f97316, #facc15); transition: width .3s; }
+
+    /* Une notion = un écran (défilement comme des vidéos courtes) */
+    .deck { height: 100vh; overflow-y: auto; scroll-snap-type: y mandatory; padding-top: 42px; scroll-padding-top: 42px; }
+    .notion { min-height: calc(100vh - 42px); scroll-snap-align: start; padding: 14px 14px 24px; display: flex; flex-direction: column; gap: 12px; max-width: 760px; margin: 0 auto; }
+
+    .carte { border-radius: 20px; padding: 14px 16px; color: #fff; position: relative; box-shadow: 0 8px 24px rgba(15, 23, 42, .15); }
+    .carte .num { font-size: 11px; font-weight: 800; opacity: .85; text-transform: uppercase; letter-spacing: .06em; }
+    .carte h2 { font-size: 21px; margin: 2px 0 6px; }
+    .carte .regle { font-size: 15px; line-height: 1.5; }
+    .carte .regle b { background: rgba(255,255,255,.22); border-radius: 5px; padding: 0 4px; }
+    .carte .exemple { margin-top: 10px; background: rgba(255,255,255,.95); color: #0f172a; border-radius: 14px; display: flex; align-items: center; justify-content: space-between; padding: 4px 14px; cursor: pointer; }
+    .carte .exemple .ar { font-size: 38px; line-height: 1.6; }
+    .carte .exemple .lu { font-size: 14px; font-weight: 800; color: var(--orange); }
+
+    .prat { background: #fff; border-radius: 20px; padding: 12px 14px 14px; border: 1.5px solid var(--bord); flex: 1; display: flex; flex-direction: column; gap: 10px; }
+    .prat h3 { font-size: 14px; font-weight: 800; color: #334155; }
+    .lire { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+    .mot { border: 2px solid var(--bord); border-radius: 14px; text-align: center; padding: 2px 6px 8px; cursor: pointer; user-select: none; background: #f8fafc; position: relative; transition: all .15s; }
+    .mot .ar { font-size: 32px; line-height: 1.7; display: block; }
+    .mot .rep { font-size: 13px; font-weight: 700; color: #94a3b8; min-height: 18px; }
+    .mot .rep.vu { color: var(--orange); }
+    .mot .n { position: absolute; top: 3px; left: 7px; font-size: 9.5px; color: #cbd5e1; font-weight: 700; }
+    .mot:hover { border-color: #93c5fd; }
+    .playing { border-color: var(--vert) !important; background: #ecfdf5 !important; }
+
+    .q { border: 2px solid var(--bord); border-radius: 14px; padding: 8px 10px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: center; }
+    .q .ar { font-size: 30px; line-height: 1.6; cursor: pointer; grid-row: span 2; padding: 0 6px; border-radius: 10px; }
+    .q .qt { font-size: 13.5px; font-weight: 700; color: #334155; }
+    .q .ch { display: flex; gap: 6px; flex-wrap: wrap; }
+    .q .ch button { border: 2px solid var(--bord); background: #fff; border-radius: 9999px; padding: 5px 12px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .q .ch button.bon { background: #dcfce7; border-color: var(--vert); color: #166534; }
+    .q .ch button.faux { background: #fee2e2; border-color: var(--rouge); color: #991b1b; }
+    .q .ex { grid-column: 1 / -1; font-size: 12.5px; color: #475569; display: none; }
+    .q.fait .ex { display: block; }
+
+    .fin { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; }
+    .fin .score { font-size: 13px; font-weight: 700; color: #475569; }
+    .fin button { border: none; border-radius: 9999px; padding: 9px 16px; font-weight: 800; font-size: 13px; cursor: pointer; font-family: inherit; background: #0f172a; color: #fff; }
+    .fin button.ok { background: var(--vert); }
+
+    .c1 { background: linear-gradient(135deg, #f97316, #ea580c); }
+    .c2 { background: linear-gradient(135deg, #0ea5e9, #0369a1); }
+    .c3 { background: linear-gradient(135deg, #22c55e, #15803d); }
+    .c4 { background: linear-gradient(135deg, #a855f7, #7e22ce); }
+    .c5 { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+    .c6 { background: linear-gradient(135deg, #334155, #0f172a); }
+
+    .accueil { justify-content: center; text-align: center; }
+    .accueil h1 { font-size: 26px; }
+    .accueil p { font-size: 15px; color: #334155; line-height: 1.55; }
+    .accueil .ar { font-size: 34px; color: var(--bleu); }
+    .accueil .glisse { font-size: 14px; font-weight: 800; color: var(--orange); animation: bas 1.4s infinite; }
+    @keyframes bas { 50% { transform: translateY(6px); } }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <a href="index.html">← Cours</a>
+    <span class="ti" id="titre">Révision du niveau 1</span>
+    <span class="cpt" id="cpt">0 / 14 ✔</span>
+  </div>
+  <div class="barre"><i id="barre"></i></div>
+  <div class="deck" id="deck"></div>
+
+  <script>
+    /* ===================== CONTENU =====================
+       Chaque notion : une petite carte (la règle) puis tout de suite la pratique.
+       Chaque mot arabe reçoit un numéro = nom du fichier audio : audio/revision1/01.mp3, 02.mp3...
+       type 'l' = je lis (je touche : j'entends et je vois la lecture)
+       type 'q' = question à choix (je touche le mot pour l'entendre) */
+    const NOTIONS = [
+      { c: 'c1', t: 'Les voyelles courtes', r: 'Fatḥa <b>ـَ</b> = « a » • Kasra <b>ـِ</b> = « i » • Damma <b>ـُ</b> = « ou ». Une lettre + sa voyelle = une syllabe.', ex: ['كَتَبَ', 'ka-ta-ba'],
+        p: [['l', 'بَ بِ بُ', 'ba bi bou'], ['l', 'فَهِمَ', 'fa-hi-ma'], ['l', 'سَمِعَ', 'sa-mi-ʿa'], ['l', 'كُتُبٌ', 'kou-tou-boun'],
+            ['q', 'قُلِبَ', 'La 1ʳᵉ syllabe se lit…', ['qa', 'qi', 'qou'], 2, 'Damma sur le Qâf ➜ « qou ».']] },
+      { c: 'c2', t: 'Les prolongations', r: 'Une voyelle suivie de <b>ا</b>, <b>ي</b> ou <b>و</b> sans voyelle s\'allonge : <b>2 temps</b>.', ex: ['بَا بِي بُو', 'bâ bî boû'],
+        p: [['l', 'قَالَ', 'qâ-la'], ['l', 'قِيلَ', 'qî-la'], ['l', 'يَقُولُ', 'ya-qoû-lou'], ['l', 'نُورٌ', 'noû-roun'],
+            ['q', 'دِينٌ', 'Le Dâl se lit…', ['di (court)', 'dî (long)'], 1, 'Kasra + Yâ sans voyelle ➜ « dî », 2 temps.']] },
+      { c: 'c3', t: 'Le Soukoûn', r: 'Le Soukoûn <b>ـْ</b> = pas de voyelle. La lettre se <b>colle à la syllabe d\'avant</b>.', ex: ['مِنْ', 'min'],
+        p: [['l', 'قُلْ', 'qoul'], ['l', 'لَمْ', 'lam'], ['l', 'يَكْتُبُ', 'yak-tou-bou'], ['l', 'مَسْجِدٌ', 'mas-ji-doun'],
+            ['q', 'أَنْتَ', 'Comment je découpe ?', ['a-na-ta', 'an-ta'], 1, 'Le Noûn a un Soukoûn : il se colle à « a » ➜ « an-ta ».']] },
+      { c: 'c4', t: 'La Qalqala', r: 'Avec un Soukoûn, les lettres <b>ق ط ب ج د</b> font un petit <b>rebond</b>. Pour s\'en souvenir : <b>قُطْبُ جَدٍّ</b>.', ex: ['قَدْ', 'qad (petit rebond sur le d)'],
+        p: [['l', 'يَقْطَعُ', 'yaq-ṭa-ʿou'], ['l', 'أَبْ', 'ab'], ['l', 'يَجْعَلُ', 'yaj-ʿa-lou'], ['l', 'يَطْلُبُ', 'yaṭ-lou-bou'],
+            ['q', 'يَسْمَعُ', 'Y a-t-il une Qalqala ?', ['Oui', 'Non'], 1, 'Le Sîn n\'est pas dans قُطْبُ جَدٍّ : pas de rebond.']] },
+      { c: 'c5', t: 'La Chadda', r: 'La Chadda <b>ـّ</b> = la lettre <b>deux fois</b> : d\'abord avec Soukoûn, puis avec sa voyelle.', ex: ['رَبِّ', 'rab-bi'],
+        p: [['l', 'أُمٌّ', 'oum-moun'], ['l', 'مُحَمَّدٌ', 'mou-ḥam-ma-doun'], ['l', 'إِنَّ', 'in-na'], ['l', 'ٱلْحَجُّ', 'al-ḥaj-jou'],
+            ['q', 'شَدَّ', 'Ce mot se lit…', ['cha-da', 'chad-da'], 1, 'Chadda sur le Dâl ➜ « chad-da ».']] },
+      { c: 'c2', t: 'Le Tanwîn', r: 'Voyelle doublée = voyelle + « n » : <b>ـٌ</b> oun • <b>ـٍ</b> in • <b>ـًا</b> an. À l\'arrêt : ـٌ ـٍ ➜ Soukoûn ; ـًا ➜ « â ».', ex: ['كِتَابٌ', 'ki-tâ-boun'],
+        p: [['l', 'قَلَمٍ', 'qa-la-min'], ['l', 'بَيْتًا', 'bay-tan'], ['l', 'سَمَاءً', 'sa-mâ-ʾan'], ['l', 'مَدْرَسَةٌ', 'mad-ra-sa-toun'],
+            ['q', 'كِتَابًا', 'Je m\'arrête sur ce mot. Je dis…', ['kitâban', 'kitâbâ'], 1, 'Tanwîn avec Fatḥa à l\'arrêt ➜ « â ».']] },
+      { c: 'c4', t: 'La Hamza', r: 'Au milieu d\'un mot, la voyelle <b>la plus forte</b> choisit le support : Kasra <b>ئ</b> &gt; Damma <b>ؤ</b> &gt; Fatḥa <b>أ</b>.', ex: ['سُئِلَ', 'sou-ʾi-la'],
+        p: [['l', 'سَأَلَ', 'sa-ʾa-la'], ['l', 'سُؤَالٌ', 'sou-ʾâ-loun'], ['l', 'بِئْرٌ', 'biʾ-roun'], ['l', 'مُؤْمِنٌ', 'mouʾ-mi-noun'],
+            ['q', 'يَسْأَلُ', 'Pourquoi la Hamza est-elle sur un Alif ?', ['Fatḥa la plus forte', 'Kasra la plus forte'], 0, 'Soukoûn avant, Fatḥa sur la Hamza : c\'est la Fatḥa qui gagne ➜ أ.']] },
+      { c: 'c6', t: 'Hamza qui coupe ou qui lie ?', r: '<b>أ إ</b> (Hamza visible) : je la dis <b>toujours</b>. <b>ٱ</b> (sans Hamza) : je la dis <b>seulement si je commence</b> par ce mot.', ex: ['وَأَشْهَدُ', 'wa ach-hadou'],
+        p: [['l', 'لَا إِلَهَ', 'lâ ilâha'], ['l', 'وَإِيَّاكَ', 'wa iy-yâ-ka'], ['l', 'وَٱلصَّلَوَاتُ', 'waṣ-ṣa-la-wâ-tou'], ['l', 'عِبَادِ ٱللَّهِ', 'ʿi-bâ-dil-lâh'],
+            ['q', 'رَحْمَةُ ٱللَّهِ', 'Je dis le « a » de ٱللَّهِ ?', ['Oui', 'Non'], 1, 'ٱ au milieu de la phrase : muette, je lie ➜ « raḥ-ma-tou-llâh ».']] },
+      { c: 'c1', t: 'ٱلْ au début : je dis « a »', r: 'Le mot est <b>seul</b> ou <b>en début de phrase</b> ? Même sans Fatḥa écrite sur <b>ٱ</b>, je commence par <b>« a »</b>.', ex: ['ٱلْقَمَرُ', 'al-qa-ma-rou'],
+        p: [['l', 'ٱلشَّمْسُ', 'ach-cham-sou'], ['l', 'ٱلْبَيْتُ', 'al-bay-tou'], ['l', 'ٱلنُّورُ', 'an-noû-rou'], ['l', 'ٱلْكِتَابُ', 'al-ki-tâ-bou'],
+            ['q', 'ٱلرَّجُلُ', 'Le mot est seul. Je dis…', ['rajoulou', 'ar-rajoulou'], 1, 'Je commence par ce mot ➜ je dis « a » : « ar-rajoulou ».']] },
+      { c: 'c2', t: 'Lune ou soleil ?', r: 'Je regarde la lettre après le Lâm. <b>Soukoûn sur le Lâm</b> ➜ 🌙 je dis « al ». <b>Chadda sur la lettre</b> ➜ ☀️ le Lâm est muet.', ex: ['ٱلْقَمَرُ • ٱلشَّمْسُ', 'al-qamar • ach-chams'],
+        p: [['q', 'ٱلْجَمَلُ', '🌙 ou ☀️ ?', ['🌙 lunaire', '☀️ solaire'], 0, 'Soukoûn sur le Lâm : « al-jamal ».'],
+            ['q', 'ٱلتَّاجِرُ', '🌙 ou ☀️ ?', ['🌙 lunaire', '☀️ solaire'], 1, 'Chadda sur le Tâ : « at-tâjir ».'],
+            ['q', 'ٱلْوَلَدُ', '🌙 ou ☀️ ?', ['🌙 lunaire', '☀️ solaire'], 0, 'Soukoûn sur le Lâm : « al-walad ».'],
+            ['q', 'ٱلسَّمَاءُ', '🌙 ou ☀️ ?', ['🌙 lunaire', '☀️ solaire'], 1, 'Chadda sur le Sîn : « as-samâʾ ».'],
+            ['q', 'ٱللَّيْلُ', '🌙 ou ☀️ ?', ['🌙 lunaire', '☀️ solaire'], 1, 'Le piège : le Lâm est solaire ! « al-layl ».']] },
+      { c: 'c3', t: 'ٱلْ au milieu : je lie', r: 'Au milieu d\'une phrase, l\'Alif de ٱلْ est <b>muet</b> : la voyelle d\'avant se colle au Lâm 🌙 ou à la lettre solaire ☀️.', ex: ['دَخَلَ ٱلْوَلَدُ', 'da-kha-lal-wa-la-dou'],
+        p: [['l', 'وَٱلْقَمَرِ', 'wal-qa-ma-ri'], ['l', 'كَتَبَ ٱلدَّرْسَ', 'ka-ta-bad-dars'], ['l', 'رَبِّ ٱلْعَالَمِينَ', 'rab-bil-ʿâ-la-mîn'], ['l', 'وَٱلشَّمْسِ', 'wach-cham-si'],
+            ['q', 'شَرِبَ ٱلْمَاءَ', 'Je lis…', ['chariba al-mâʾ', 'chariba-l-mâʾ'], 1, 'Milieu de phrase : pas de « a », je lie ➜ « chariba-l-mâʾ ».']] },
+      { c: 'c5', t: 'La prolongation tombe', r: 'Devant ٱلْ, la lettre de prolongation <b>ne se dit plus</b> : je garde la voyelle courte et je lie.', ex: ['فِي ٱلْبَيْتِ', 'fil-bay-ti'],
+        p: [['l', 'إِلَى ٱلسُّوقِ', 'i-las-soûq'], ['l', 'اِهْدِنَا ٱلصِّرَاطَ', 'ih-di-naṣ-ṣi-râṭ'], ['l', 'وَلَا ٱلضَّالِّينَ', 'wa-laḍ-ḍâl-lîn'], ['l', 'أَيُّهَا ٱلنَّبِيُّ', 'ay-you-han-na-biy-you'],
+            ['q', 'فِي ٱلْمَسْجِدِ', 'Je lis…', ['fî al-masjid', 'fil-masjid'], 1, 'Le Yâ tombe devant ٱلْ ➜ « fil-masjid ».']] },
+      { c: 'c3', t: 'Le Lâm d\'Allah', r: 'Après <b>a</b> ou <b>ou</b> ➜ Lâm <b>lourd</b> 💪 (bouche pleine). Après <b>i</b> ➜ Lâm <b>léger</b> 🪶.', ex: ['ٱللَّهُ أَكْبَرُ', 'allâhou akbar (lourd)'],
+        p: [['q', 'بِسْمِ ٱللَّهِ', 'Lourd ou léger ?', ['💪 lourd', '🪶 léger'], 1, 'Après la Kasra du Mîm ➜ léger.'],
+            ['q', 'رَسُولُ ٱللَّهِ', 'Lourd ou léger ?', ['💪 lourd', '🪶 léger'], 0, 'Après la Damma ➜ lourd.'],
+            ['q', 'ٱلْحَمْدُ لِلَّهِ', 'Lourd ou léger ?', ['💪 lourd', '🪶 léger'], 1, 'Après la Kasra du Lâm ➜ léger.'],
+            ['q', 'رَضِيَ ٱللَّهُ', 'Lourd ou léger ?', ['💪 lourd', '🪶 léger'], 0, 'Après la Fatḥa ➜ lourd.']] },
+      { c: 'c6', t: 'Fin de verset', r: 'Je <b>m\'arrête</b> : Soukoûn sur la dernière lettre (2, 4 ou 6 temps s\'il y a une prolongation). Ou j\'<b>enchaîne</b> : je dis la voyelle et je continue.', ex: ['ٱلرَّحِيمِ ➜ ٱلرَّحِيمْ', 'ar-raḥîîm'],
+        p: [['l', 'ٱلْعَالَمِينَ', 'al-ʿâlamîîn (arrêt)'], ['l', 'ٱلدِّينِ', 'ad-dîîn (arrêt)'], ['l', 'نَسْتَعِينُ', 'nastaʿîîn (arrêt)'], ['l', 'ٱلْمُسْتَقِيمَ', 'al-moustaqîîm (arrêt)'],
+            ['q', 'ٱلْأَعْلَى', 'Fin du verset 1 d\'Al-Aʿlâ : je m\'arrête et je dis…', ['al-aʿlâ', 'al-aʿla'], 0, 'L\'Alif (écrit ى) prolonge : « al-aʿlâ ».']] }
+    ];
+
+    /* ===================== CONSTRUCTION ===================== */
+    const CLE = 'revision-niveau1';
+    let faits = {};
+    try { faits = JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) {}
+    const num = n => String(n).padStart(2, '0');
+    let n = 0;
+    const deck = document.getElementById('deck');
+    let html = `<section class="notion accueil">
+      <h1>⚡ Révision du niveau 1</h1>
+      <p class="ar">ٱقْرَأْ</p>
+      <p><b>14 notions.</b> Pour chacune : une petite carte avec la règle, puis tout de suite la pratique.<br>👆 Touche un mot pour l'entendre et voir comment il se lit.<br>Quand c'est bon, touche <b>« ✔ Je sais »</b>.</p>
+      <p class="glisse">⬇️ Glisse vers le haut pour commencer</p>
+    </section>`;
+    NOTIONS.forEach((N, k) => {
+      n++; const idEx = num(n);
+      let p = '', nbq = 0;
+      const lire = N.p.filter(x => x[0] === 'l'), qs = N.p.filter(x => x[0] === 'q');
+      if (lire.length) p += `<h3>👀 Je lis (je touche pour vérifier)</h3><div class="lire">` + lire.map(x => { n++; return `<div class="mot" data-t="${x[1]}" data-id="${num(n)}" data-r="${x[2]}"><span class="n">${num(n)}</span><span class="ar">${x[1]}</span><span class="rep">👆</span></div>`; }).join('') + `</div>`;
+      if (qs.length) p += `<h3>🎯 Je réponds</h3>` + qs.map(x => { n++; nbq++; return `<div class="q" data-ok="${x[4]}"><span class="ar" data-t="${x[1]}" data-id="${num(n)}">${x[1]}</span><span class="qt">${x[2]}</span><div class="ch">${x[3].map((c, i) => `<button data-i="${i}">${c}</button>`).join('')}</div><div class="ex">${x[5]}</div></div>`; }).join('');
+      html += `<section class="notion" data-k="${k}">
+        <div class="carte ${N.c}"><div class="num">Notion ${k + 1} / ${NOTIONS.length}</div><h2>${N.t}</h2><div class="regle">${N.r}</div>
+          <div class="exemple" data-t="${N.ex[0]}" data-id="${idEx}"><span class="lu">🔊 ${N.ex[1]}</span><span class="ar">${N.ex[0]}</span></div></div>
+        <div class="prat">${p}<div class="fin"><span class="score" data-nbq="${nbq}"></span><button class="${faits[k] ? 'ok' : ''}" data-k="${k}">${faits[k] ? '✔ Je sais' : '✔ Je sais'}</button></div></div>
+      </section>`;
+    });
+    deck.innerHTML = html;
+
+    function majCompteur() {
+      const nb = Object.keys(faits).filter(k => faits[k]).length;
+      document.getElementById('cpt').textContent = `${nb} / ${NOTIONS.length} ✔`;
+      document.getElementById('barre').style.width = (100 * nb / NOTIONS.length) + '%';
+    }
+    majCompteur();
+
+    deck.addEventListener('click', e => {
+      const ex = e.target.closest('.exemple');
+      if (ex) return speakArabic(ex.dataset.t.split('➜')[0].trim(), ex, ex.dataset.id);
+      const m = e.target.closest('.mot');
+      if (m) { const r = m.querySelector('.rep'); r.textContent = m.dataset.r; r.classList.add('vu'); return speakArabic(m.dataset.t, m, m.dataset.id); }
+      const a = e.target.closest('.q .ar');
+      if (a) return speakArabic(a.dataset.t, a, a.dataset.id);
+      const b = e.target.closest('.q .ch button');
+      if (b) {
+        const q = b.closest('.q'); if (q.classList.contains('fait')) return;
+        const ok = +q.dataset.ok, i = +b.dataset.i;
+        q.classList.add('fait'); q.dataset.res = (i === ok) ? 1 : 0;
+        q.querySelectorAll('.ch button').forEach((x, j) => { if (j === ok) x.classList.add('bon'); else if (j === i) x.classList.add('faux'); });
+        const ar = q.querySelector('.ar'); speakArabic(ar.dataset.t, ar, ar.dataset.id);
+        const sec = q.closest('.notion'), sc = sec.querySelector('.score'), tous = sec.querySelectorAll('.q');
+        const rep = [...tous].filter(x => x.classList.contains('fait')), bons = rep.filter(x => x.dataset.res === '1').length;
+        sc.textContent = `${bons} / ${tous.length} ${rep.length === tous.length ? (bons === tous.length ? '🏆' : '👍') : ''}`;
+        return;
+      }
+      const f = e.target.closest('.fin button');
+      if (f) {
+        const k = f.dataset.k; faits[k] = !faits[k]; f.classList.toggle('ok', !!faits[k]);
+        try { localStorage.setItem(CLE, JSON.stringify(faits)); } catch (er) {}
+        majCompteur();
+        if (faits[k]) { const suiv = f.closest('.notion').nextElementSibling; if (suiv) setTimeout(() => suiv.scrollIntoView({ behavior: 'smooth' }), 350); }
+      }
+    });
+    // titre de la notion visible
+    const obs = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { const k = x.target.dataset.k; document.getElementById('titre').textContent = k === undefined ? 'Révision du niveau 1' : `${+k + 1}. ${NOTIONS[k].t}`; } }), { threshold: 0.55 });
+    document.querySelectorAll('.notion').forEach(s => obs.observe(s));
+
+    /* ===================== AUDIO =====================
+       1) Si l'enregistrement existe (audio/revision1/NN.mp3), on joue ta voix.
+       2) Sinon, synthèse vocale avec les paramètres de la séance 5. */
+    const DOSSIER_AUDIO = 'audio/revision1/';
+    const absents = {};
+    let lecteur = null;
+    let synth = window.speechSynthesis;
+    let arabicVoice = null;
+    function loadVoices() { if (!synth) return; arabicVoice = synth.getVoices().find(v => v.lang.startsWith('ar')) || null; }
+    if (synth) { if (speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = loadVoices; loadVoices(); }
+    function finLecture(element) { if (element) element.classList.remove('playing'); }
+    function syntheseVocale(text, element) {
+      if (!('speechSynthesis' in window)) { finLecture(element); return; }
+      synth.cancel();
+      let u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ar-SA'; u.rate = 0.85;
+      if (arabicVoice) u.voice = arabicVoice;
+      u.onend = u.onerror = () => finLecture(element);
+      synth.speak(u);
+    }
+    function speakArabic(text, element, id) {
+      document.querySelectorAll('.playing').forEach(c => c.classList.remove('playing'));
+      if (lecteur) { lecteur.pause(); lecteur = null; }
+      if (synth) synth.cancel();
+      if (element) element.classList.add('playing');
+      if (!id || absents[id]) { syntheseVocale(text, element); return; }
+      lecteur = new Audio(DOSSIER_AUDIO + id + '.mp3?v=1');  // changer le numéro (?v=2…) force le téléphone à recharger des audios mis à jour
+      lecteur.onended = () => finLecture(element);
+      lecteur.onerror = () => { absents[id] = true; syntheseVocale(text, element); };
+      const p = lecteur.play();
+      if (p && p.catch) p.catch(() => { if (!absents[id]) { absents[id] = true; syntheseVocale(text, element); } });
+    }
+  </script>
+</body>
+</html>
