@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Le réflexe ٱلْ : je me pose les bonnes questions</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&family=Inter:wght@400;600;700;800&display=swap');
+    :root { --bleu: #1d4ed8; --orange: #ea580c; --vert: #16a34a; --rouge: #dc2626; --bord: #e2e8f0; --efface: #cbd5e1; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: #f1f5f9; color: #0f172a; }
+    .ar { font-family: 'Noto Naskh Arabic', serif; direction: rtl; unicode-bidi: isolate; }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 12px 12px 40px; display: flex; flex-direction: column; gap: 14px; }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .top a { color: #475569; font-size: 13px; font-weight: 700; text-decoration: none; }
+    .top .total { font-size: 12.5px; font-weight: 800; background: #0f172a; color: #fff; border-radius: 9999px; padding: 4px 12px; }
+
+    /* Carte mémo */
+    .memo { border-radius: 20px; padding: 14px 16px; color: #fff; background: linear-gradient(135deg, #7c3aed, #312e81); box-shadow: 0 8px 24px rgba(15, 23, 42, .15); }
+    .memo h1 { font-size: 21px; }
+    .memo .sous { font-size: 13.5px; opacity: .9; margin: 4px 0 10px; }
+    .qs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .qs > div { background: rgba(255,255,255,.13); border-radius: 14px; padding: 9px 12px; font-size: 13.5px; line-height: 1.5; }
+    .qs .q { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+    .qs .ar { font-size: 24px; }
+    .phrase { margin-top: 10px; background: #fff; color: #0f172a; border-radius: 12px; padding: 8px 12px; font-size: 14px; font-weight: 700; text-align: center; }
+    .phrase b { color: #7c3aed; }
+    .legende { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; font-size: 12.5px; font-weight: 700; margin-top: 8px; }
+    .legende span { background: #fff; color: #0f172a; border-radius: 9999px; padding: 2px 10px; }
+
+    /* Étapes */
+    .etape { background: #fff; border: 1.5px solid var(--bord); border-radius: 20px; padding: 12px 14px 14px; }
+    .etape .tete { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; }
+    .etape h2 { font-size: 17px; }
+    .etape h2 small { display: block; font-size: 12.5px; color: #475569; font-weight: 600; margin-top: 3px; line-height: 1.4; }
+    .etape .sc { font-size: 12.5px; font-weight: 800; color: #475569; background: #f1f5f9; border-radius: 9999px; padding: 4px 10px; white-space: nowrap; }
+    .cas { font-size: 13px; font-weight: 800; color: #334155; margin: 8px 0 6px; }
+    .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
+
+    .it { border: 2px solid var(--bord); border-radius: 14px; background: #f8fafc; padding: 6px 10px 10px; text-align: center; position: relative; }
+    .it .n { position: absolute; top: 4px; left: 8px; font-size: 9.5px; color: #cbd5e1; font-weight: 700; }
+    .it .mot { font-size: 36px; line-height: 1.8; cursor: pointer; display: block; }
+    .question { font-size: 13px; font-weight: 800; color: #334155; margin-top: 2px; }
+    .choix { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 5px; }
+    .choix button { border: 2px solid var(--bord); background: #fff; border-radius: 9999px; padding: 5px 11px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .choix button.bon { background: #dcfce7; border-color: var(--vert); color: #166534; }
+    .choix button.faux { background: #fee2e2; border-color: var(--rouge); color: #991b1b; }
+    .choix button:disabled { cursor: default; }
+    .rep { display: none; margin-top: 6px; }
+    .it.fini .rep { display: block; }
+    .it.fini { background: #fff; }
+    .it.fini.parfait { border-color: #86efac; }
+    .lu { font-size: 14.5px; font-weight: 800; color: var(--orange); cursor: pointer; }
+    .lu i { color: #0f172a; font-style: normal; background: #fde68a; border-radius: 4px; padding: 0 2px; }
+    .explic { font-size: 12.5px; color: #475569; margin-top: 2px; }
+
+    /* Couleurs révélées */
+    .it.fini .a-on { color: var(--vert); }
+    .it.fini .a-off { color: var(--efface); }
+    .it.fini .l-on { color: var(--bleu); }
+    .it.fini .l-off { color: var(--efface); }
+    .it.fini .sol { color: var(--orange); }
+    .playing { box-shadow: 0 0 0 3px #22c55e inset; }
+
+    .suite { display: block; text-align: center; background: #0f172a; color: #fff; text-decoration: none; font-weight: 800; border-radius: 16px; padding: 14px; font-size: 15px; }
+    @media (max-width: 640px) { .qs { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="index.html">← Espace de cours</a><span class="total" id="total">0 / 0</span></div>
+
+  <div class="memo">
+    <h1>🧠 Le réflexe ٱلْ : je me pose 2 questions</h1>
+    <p class="sous">L'article <span class="ar">ٱلْ</span> = un <b>Alif</b> <span class="ar">ٱ</span> + un <b>Lâm</b> <span class="ar">ل</span>. Avant de lire, je me demande pour chacun : <b>je le prononce ou pas ?</b> et <b>pourquoi ?</b></p>
+    <div class="qs">
+      <div><div class="q">❶ Le Alif ٱ, je le prononce ?</div>
+        ✅ <b>Oui</b> si <b>rien n'est devant</b> : il est en 1ʳᵉ position. Pas de Fatḥa écrite ? Pas grave, je dis « <b>a</b> ».<br>
+        ❌ <b>Non</b> si <b>quelque chose est devant</b> (<span class="ar">وَ • فِي • مِنَ • بِ • عَلَى</span>…) : je l'oublie et je passe à la lettre suivante.</div>
+      <div><div class="q">❷ Le Lâm ل, je le prononce ?</div>
+        ✅ <b>Oui</b> s'il a un <b>Soukoûn</b> <span class="ar">لْ</span> et que la lettre d'après a juste sa voyelle : lettre <b>lunaire</b> 🌙.<br>
+        ❌ <b>Non</b> si la lettre d'après a une <b>Chadda</b> : lettre <b>solaire</b> ☀️, je passe directement à elle.</div>
+    </div>
+    <div class="phrase">🗝️ À retenir : <b>« Rien devant, je dis a. Quelque chose devant, je glisse. »</b></div>
+    <div class="legende"><span>🟢 Alif prononcé</span><span style="color:#94a3b8;">⚪ lettre oubliée</span><span style="color:#1d4ed8;">🔵 Lâm prononcé</span><span style="color:#ea580c;">🟠 lettre solaire</span></div>
+  </div>
+
+  <div id="etapes"></div>
+
+  <a class="suite" href="lecture_liaison.html">➡️ Je suis prêt : je lis en liant les mots (2 mots, 3 mots, phrases, petit texte)</a>
+</div>
+
+<script>
+  /* ===================== CONTENU =====================
+     Chaque mot : [ce qui est devant, Lâm (« لْ » lunaire ou « ل » solaire), la suite, lecture (<i>…</i> = ce qu'on prononce de l'article)]
+     Le numéro affiché = le nom du fichier audio : audio/reflexe/01.mp3, 02.mp3... */
+  const ETAPES = [
+    { t: 'Étape 1 : le Alif ٱ', s: 'On ne s\'occupe que du Alif. Rien devant ➜ je dis « a ». Quelque chose devant ➜ je l\'oublie.', q: ['alif'], cas: [
+      ['Cas 1 : rien devant ➜ je prononce le Alif', [
+        ['', 'لْ', 'قَمَرُ', '<i>a</i>l-qamarou'], ['', 'لْ', 'بَيْتُ', '<i>a</i>l-baytou'], ['', 'ل', 'شَّمْسُ', '<i>a</i>ch-chamsou'], ['', 'ل', 'نُّورُ', '<i>a</i>n-noûrou']]],
+      ['Cas 2 : quelque chose devant ➜ j\'oublie le Alif', [
+        ['وَ', 'لْ', 'قَمَرِ', 'wa<i>l</i>-qamari'], ['فِي ', 'لْ', 'بَيْتِ', 'fi<i>l</i>-bayti ✂️'], ['مِنَ ', 'ل', 'سَّمَاءِ', 'mina<i>s</i>-samâʾi'], ['عَلَى ', 'لْ', 'أَرْضِ', 'ʿala<i>l</i>-arḍi ✂️']]],
+      ['Mélange : à toi de trouver', [
+        ['', 'لْ', 'كِتَابُ', '<i>a</i>l-kitâbou'], ['بِ', 'لْ', 'قَلَمِ', 'bi<i>l</i>-qalami'], ['', 'ل', 'رَّجُلُ', '<i>a</i>r-rajoulou'], ['إِلَى ', 'لْ', 'فَصْلِ', 'ila<i>l</i>-faṣli ✂️']]]
+    ]},
+    { t: 'Étape 2 : le Lâm lunaire 🌙', s: 'Maintenant, je me pose les 2 questions : le Alif, puis le Lâm. Soukoûn sur le Lâm ➜ je le prononce.', q: ['alif', 'lam'], cas: [
+      ['Cas 1 : rien devant ➜ Alif ✅ et Lâm ✅', [
+        ['', 'لْ', 'جَمَلُ', '<i>al</i>-jamalou'], ['', 'لْ', 'وَلَدُ', '<i>al</i>-waladou'], ['', 'لْ', 'مَاءُ', '<i>al</i>-mâʾou']]],
+      ['Cas 2 : quelque chose devant ➜ Alif ❌, Lâm ✅ collé au mot d\'avant', [
+        ['وَ', 'لْ', 'كِتَابُ', 'wa<i>l</i>-kitâbou'], ['فِي ', 'لْ', 'مَسْجِدِ', 'fi<i>l</i>-masjidi ✂️'], ['مِنَ ', 'لْ', 'بَحْرِ', 'mina<i>l</i>-baḥri']]]
+    ]},
+    { t: 'Étape 3 : le Lâm solaire ☀️', s: 'Chadda sur la lettre d\'après ➜ j\'oublie le Lâm et je double la lettre solaire.', q: ['alif', 'lam'], cas: [
+      ['Cas 1 : rien devant ➜ Alif ✅, Lâm ❌', [
+        ['', 'ل', 'شَّمْسُ', '<i>a</i>ch-chamsou'], ['', 'ل', 'رَّجُلُ', '<i>a</i>r-rajoulou'], ['', 'ل', 'نَّاسُ', '<i>a</i>n-nâsou']]],
+      ['Cas 2 : quelque chose devant ➜ Alif ❌, Lâm ❌ : je passe directement à la lettre solaire', [
+        ['وَ', 'ل', 'شَّمْسِ', 'wa<i>ch</i>-chamsi'], ['فِي ', 'ل', 'سُّوقِ', 'fi<i>s</i>-soûqi ✂️'], ['إِلَى ', 'ل', 'طَّالِبِ', 'ila<i>ṭ</i>-ṭâlibi ✂️']]]
+    ]},
+    { t: 'Étape 4 : tout mélangé 🏆', s: 'Les 2 questions, à chaque mot, sans aide. Puis je vérifie.', q: ['alif', 'lam'], cas: [
+      ['', [
+        ['', 'لْ', 'قَلَمُ', '<i>al</i>-qalamou'], ['وَ', 'ل', 'نَّهَارُ', 'wa<i>n</i>-nahârou'], ['عَلَى ', 'لْ', 'كُرْسِيِّ', 'ʿala<i>l</i>-koursiyyi ✂️'], ['', 'ل', 'تَّاجِرُ', '<i>a</i>t-tâjirou'],
+        ['بِ', 'لْ', 'مَاءِ', 'bi<i>l</i>-mâʾi'], ['مِنَ ', 'ل', 'دَّرْسِ', 'mina<i>d</i>-darsi'], ['', 'ل', 'زَّهْرَةُ', '<i>a</i>z-zahratou'], ['فِي ', 'لْ', 'غُرْفَةِ', 'fi<i>l</i>-ghourfati ✂️']]]
+    ]}
+  ];
+
+  const QUESTIONS = {
+    alif: { q: '❶ Le Alif ٱ, je le prononce ?', pq: 'Pourquoi ?', oui: 'Rien devant : il est en 1ʳᵉ position', non: 'Quelque chose est devant' },
+    lam: { q: '❷ Le Lâm ل, je le prononce ?', pq: 'Pourquoi ?', oui: 'Soukoûn sur le Lâm : lettre lunaire 🌙', non: 'Chadda sur la lettre d\'après : solaire ☀️' }
+  };
+
+  /* ===================== CONSTRUCTION ===================== */
+  const num = n => String(n).padStart(2, '0');
+  let n = 0;
+  const MOTS = {};
+  document.getElementById('etapes').innerHTML = ETAPES.map((E, k) => {
+    const blocs = E.cas.map(([titre, mots]) => (titre ? `<div class="cas">${titre}</div>` : '') + `<div class="grille">` + mots.map(m => {
+      n++; const id = num(n);
+      const [avant, lam, suite, lu] = m;
+      const alifOn = avant === '', lamOn = lam === 'لْ';
+      MOTS[id] = { alifOn, lamOn, q: E.q, texte: avant + 'ٱ' + lam + suite };
+      // lettre solaire (1ʳᵉ lettre de la suite) en orange
+      const s1 = lamOn ? suite : `<span class="sol">${suite.slice(0, 1)}</span>${suite.slice(1)}`;
+      const mot = `${avant}<span class="${alifOn ? 'a-on' : 'a-off'}">ٱ</span><span class="${lamOn ? 'l-on' : 'l-off'}">${lam}</span>${s1}`;
+      const ex = [];
+      ex.push(alifOn ? '🟢 Rien devant : je dis « a ».' : '⚪ Quelque chose devant : j\'oublie le Alif.');
+      if (E.q.includes('lam')) ex.push(lamOn ? '🔵 Soukoûn : je prononce le Lâm.' : '🟠 Chadda : j\'oublie le Lâm, je double la lettre.');
+      return `<div class="it" data-id="${id}"><span class="n">${id}</span>
+        <span class="mot ar">${mot}</span>
+        <div class="zone"></div>
+        <div class="rep"><div class="lu">🔊 ${lu}</div><div class="explic">${ex.join(' ')}</div></div></div>`;
+    }).join('') + `</div>`).join('');
+    return `<section class="etape"><div class="tete"><h2>${E.t}<small>${E.s}</small></h2><span class="sc"></span></div>${blocs}</section>`;
+  }).join('');
+  const TOTAL = n;
+
+  // Questions pas à pas : 1) Oui / Non  2) Pourquoi ?  (pour le Alif, puis pour le Lâm)
+  function etapeSuivante(it) {
+    const M = MOTS[it.dataset.id], etat = it._etat || (it._etat = { i: 0, phase: 'oui', fautes: 0 });
+    const zone = it.querySelector('.zone');
+    if (etat.i >= M.q.length) { // terminé : on révèle les couleurs et la lecture
+      zone.innerHTML = ''; it.classList.add('fini'); if (!etat.fautes) it.classList.add('parfait');
+      speakArabic(M.texte, it, it.dataset.id); maj(); return;
+    }
+    const cle = M.q[etat.i], Q = QUESTIONS[cle], bonne = cle === 'alif' ? M.alifOn : M.lamOn;
+    if (etat.phase === 'oui') {
+      zone.innerHTML = `<div class="question">${Q.q}</div><div class="choix"><button data-r="1">✅ Oui</button><button data-r="0">❌ Non</button></div>`;
+      zone.querySelectorAll('button').forEach(b => b.onclick = () => repondre(it, b, (b.dataset.r === '1') === bonne, () => { etat.phase = 'pq'; etapeSuivante(it); }));
+    } else {
+      const ordre = Math.random() < 0.5;
+      const opts = [[Q.oui, bonne], [Q.non, !bonne]]; if (ordre) opts.reverse();
+      zone.innerHTML = `<div class="question">${Q.pq}</div><div class="choix">${opts.map((o, j) => `<button data-j="${j}">${o[0]}</button>`).join('')}</div>`;
+      zone.querySelectorAll('button').forEach((b, j) => b.onclick = () => repondre(it, b, opts[j][1], () => { etat.i++; etat.phase = 'oui'; etapeSuivante(it); }));
+    }
+  }
+  function repondre(it, b, juste, suite) {
+    const btns = b.parentNode.querySelectorAll('button');
+    btns.forEach(x => x.disabled = true);
+    if (juste) { b.classList.add('bon'); setTimeout(suite, 450); }
+    else {
+      b.classList.add('faux'); it._etat.fautes++;
+      btns.forEach(x => { if (x !== b) x.classList.add('bon'); });
+      setTimeout(suite, 1100);
+    }
+  }
+  document.querySelectorAll('.it').forEach(it => etapeSuivante(it));
+  document.getElementById('etapes').addEventListener('click', e => {
+    const it = e.target.closest('.it'); if (!it || !it.classList.contains('fini')) return;
+    if (e.target.closest('.mot') || e.target.closest('.lu')) speakArabic(MOTS[it.dataset.id].texte, it, it.dataset.id);
+  });
+
+  function maj() {
+    let tot = 0;
+    document.querySelectorAll('.etape').forEach(s => {
+      const its = s.querySelectorAll('.it'), f = s.querySelectorAll('.it.fini').length, p = s.querySelectorAll('.it.parfait').length; tot += p;
+      s.querySelector('.sc').textContent = `${p} / ${its.length} sans faute${f === its.length && p === its.length ? ' 🏆' : ''}`;
+    });
+    document.getElementById('total').textContent = `🧠 ${tot} / ${TOTAL} sans faute`;
+  }
+  maj();
+
+  /* ===================== AUDIO =====================
+     1) Si l'enregistrement existe (audio/reflexe/NN.mp3), on joue ta voix.
+     2) Sinon, synthèse vocale avec les paramètres de la séance 5. */
+  const DOSSIER_AUDIO = 'audio/reflexe/';
+  const absents = {};
+  let lecteur = null;
+  let synth = window.speechSynthesis;
+  let arabicVoice = null;
+  function loadVoices() { if (!synth) return; arabicVoice = synth.getVoices().find(v => v.lang.startsWith('ar')) || null; }
+  if (synth) { if (speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = loadVoices; loadVoices(); }
+  function finLecture(element) { if (element) element.classList.remove('playing'); }
+  function syntheseVocale(text, element) {
+    if (!('speechSynthesis' in window)) { finLecture(element); return; }
+    synth.cancel();
+    let u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ar-SA'; u.rate = 0.85;
+    if (arabicVoice) u.voice = arabicVoice;
+    u.onend = u.onerror = () => finLecture(element);
+    synth.speak(u);
+  }
+  function speakArabic(text, element, id) {
+    document.querySelectorAll('.playing').forEach(c => c.classList.remove('playing'));
+    if (lecteur) { lecteur.pause(); lecteur = null; }
+    if (synth) synth.cancel();
+    if (element) element.classList.add('playing');
+    if (!id || absents[id]) { syntheseVocale(text, element); return; }
+    lecteur = new Audio(DOSSIER_AUDIO + id + '.mp3?v=1');  // changer le numéro (?v=2…) force le téléphone à recharger des audios mis à jour
+    lecteur.onended = () => finLecture(element);
+    lecteur.onerror = () => { absents[id] = true; syntheseVocale(text, element); };
+    const p = lecteur.play();
+    if (p && p.catch) p.catch(() => { if (!absents[id]) { absents[id] = true; syntheseVocale(text, element); } });
+  }
+</script>
+</body>
+</html>
