@@ -36,6 +36,9 @@
     .etape .sc { font-size: 12.5px; font-weight: 800; color: #475569; background: #f1f5f9; border-radius: 9999px; padding: 4px 10px; white-space: nowrap; }
     .cas { font-size: 13px; font-weight: 800; color: #334155; margin: 8px 0 6px; }
     .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
+    /* les cartes se lisent de droite à gauche, comme l'arabe */
+    .grille { direction: rtl; }
+    .grille > .it { direction: ltr; }
 
     .it { border: 2px solid var(--bord); border-radius: 14px; background: #f8fafc; padding: 6px 10px 10px; text-align: center; position: relative; }
     .it .n { position: absolute; top: 4px; left: 8px; font-size: 9.5px; color: #cbd5e1; font-weight: 700; }
