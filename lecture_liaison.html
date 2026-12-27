@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lire en liant — de 2 mots jusqu'au petit texte</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;700&family=Inter:wght@400;600;700;800&display=swap');
+    :root { --bleu: #1d4ed8; --orange: #ea580c; --vert: #16a34a; --rouge: #dc2626; --bord: #e2e8f0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: #f1f5f9; color: #0f172a; }
+    .ar { font-family: 'Noto Naskh Arabic', serif; direction: rtl; unicode-bidi: isolate; }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 12px 12px 40px; display: flex; flex-direction: column; gap: 14px; }
+
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .top a { color: #475569; font-size: 13px; font-weight: 700; text-decoration: none; }
+    .top .total { font-size: 12.5px; font-weight: 800; background: #0f172a; color: #fff; border-radius: 9999px; padding: 4px 12px; }
+
+    .carte { border-radius: 20px; padding: 14px 16px; color: #fff; background: linear-gradient(135deg, #0ea5e9, #1e3a8a); box-shadow: 0 8px 24px rgba(15, 23, 42, .15); }
+    .carte h1 { font-size: 21px; margin-bottom: 8px; }
+    .regles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .regles div { background: rgba(255,255,255,.14); border-radius: 12px; padding: 7px 10px; font-size: 13px; line-height: 1.45; }
+    .regles b { display: block; font-size: 13.5px; margin-bottom: 2px; }
+    .regles .ar { font-size: 20px; }
+    .consigne { margin-top: 10px; font-size: 13.5px; font-weight: 700; background: #fff; color: #0f172a; border-radius: 12px; padding: 7px 12px; }
+
+    .niveau { background: #fff; border: 1.5px solid var(--bord); border-radius: 20px; padding: 12px 14px 14px; }
+    .niveau .tete { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .niveau h2 { font-size: 17px; }
+    .niveau h2 small { display: block; font-size: 12px; color: #64748b; font-weight: 600; margin-top: 2px; }
+    .niveau .sc { font-size: 12.5px; font-weight: 800; color: #475569; background: #f1f5f9; border-radius: 9999px; padding: 4px 10px; white-space: nowrap; }
+    .grille { display: grid; gap: 8px; }
+    .g2 { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+    .g3 { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+    .g4 { grid-template-columns: 1fr; }
+
+    .it { border: 2px solid var(--bord); border-radius: 14px; background: #f8fafc; padding: 4px 10px 8px; text-align: center; cursor: pointer; position: relative; user-select: none; transition: all .15s; }
+    .it:hover { border-color: #93c5fd; }
+    .it .n { position: absolute; top: 4px; left: 8px; font-size: 9.5px; color: #cbd5e1; font-weight: 700; }
+    .it .ar { display: block; font-size: 30px; line-height: 1.75; }
+    .g4 .it .ar { font-size: 28px; line-height: 2; }
+    .it .al { color: var(--bleu); } .it .as { color: var(--orange); } .it .qt { color: #7c3aed; }
+    .it .indice { font-size: 12px; color: #94a3b8; font-weight: 700; }
+    .it .rep { display: none; }
+    .it.vu .indice { display: none; }
+    .it.vu .rep { display: block; }
+    .it .lu { font-size: 14px; font-weight: 800; color: var(--orange); }
+    .it .lu i { color: #0f172a; font-style: normal; background: #fde68a; border-radius: 4px; padding: 0 2px; }
+    .it .fr { font-size: 13px; color: #334155; font-style: italic; margin-top: 2px; }
+    .it .auto { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
+    .it .auto button { border: 2px solid var(--bord); background: #fff; border-radius: 9999px; padding: 3px 10px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .it.ok { border-color: #86efac; background: #f0fdf4; }
+    .it.revoir { border-color: #fdba74; background: #fff7ed; }
+    .it.ok .auto button[data-v="ok"] { background: #dcfce7; border-color: var(--vert); }
+    .it.revoir .auto button[data-v="re"] { background: #ffedd5; border-color: var(--orange); }
+    .playing { box-shadow: 0 0 0 3px #22c55e inset; }
+    .tag { display: inline-block; font-size: 10.5px; font-weight: 800; border-radius: 6px; padding: 0 6px; margin-top: 2px; }
+    .t-cut { background: #fee2e2; color: #991b1b; } .t-qt { background: #ede9fe; color: #5b21b6; }
+    @media (max-width: 640px) { .regles { grid-template-columns: 1fr; } .it .ar { font-size: 27px; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="index.html">← Espace de cours</a><span class="total" id="total">✅ 0 / 40</span></div>
+
+  <div class="carte">
+    <h1>🔗 Lire en liant les mots</h1>
+    <div class="regles">
+      <div><b>1. Au milieu, ٱ est muet</b>Je colle la voyelle d'avant au Lâm 🌙 (<span class="ar">بَابُ ٱلْبَيْتِ</span> « bâbou<b style="display:inline">l</b>-bayt ») ou à la lettre solaire ☀️.</div>
+      <div><b>2. ✂️ La prolongation tombe</b>devant ٱلْ : <span class="ar">فِي ٱلْبَيْتِ</span> « fi<b style="display:inline">l</b>-bayt », pas « fî al-bayt ».</div>
+      <div><b>3. ✋ Hamza visible = pas de liaison</b><span class="ar">قَالَ أَحْمَدُ</span> « qâla <b style="display:inline">a</b>ḥmad » : je dis bien le « a ».</div>
+    </div>
+    <div class="consigne">🎯 Le défi : je lis <b>seul, à voix haute</b>. Ensuite je touche pour <b>écouter</b> et voir la bonne lecture. Puis je dis honnêtement : ✅ j'ai bien lu, ou 🔁 à revoir.</div>
+  </div>
+
+  <div id="niveaux"></div>
+</div>
+
+<script>
+  /* ===================== CONTENU =====================
+     Le numéro affiché = le nom du fichier audio : audio/liaison/01.mp3, 02.mp3...
+     [arabe (avec couleurs : <a>lunaire</a> <s>solaire</s> <q>hamza</q>), lecture (<i>…</i> = la liaison), sens, étiquette] */
+  const NIVEAUX = [
+    { t: '⭐ Niveau 1 : deux mots qui se lient', s: '18 groupes de 2 mots', g: 'g2', it: [
+      ['بَابُ <a>ٱلْبَيْتِ</a>', 'bâbou<i>l</i>-bayti', 'la porte de la maison'],
+      ['نُورُ <s>ٱلشَّمْسِ</s>', 'noûrou<i>ch</i>-chamsi', 'la lumière du soleil'],
+      ['مَاءُ <a>ٱلْبَحْرِ</a>', 'mâʾou<i>l</i>-baḥri', "l'eau de la mer"],
+      ['كِتَابُ <s>ٱلطَّالِبِ</s>', 'kitâbou<i>ṭ</i>-ṭâlibi', "le livre de l'élève"],
+      ['قَالَ <s>ٱلرَّجُلُ</s>', 'qâla<i>r</i>-rajoulou', "l'homme a dit"],
+      ['دَخَلَ <a>ٱلْوَلَدُ</a>', 'dakhala<i>l</i>-waladou', 'le garçon est entré'],
+      ['رَبُّ <s>ٱلنَّاسِ</s>', 'rabbou<i>n</i>-nâsi', 'le Seigneur des gens'],
+      ['وَ<a>ٱلْقَمَرِ</a>', 'wa<i>l</i>-qamari', 'et la lune'],
+      ['قَالَ <q>أَحْمَدُ</q>', 'qâla <i>a</i>ḥmadou', 'Aḥmad a dit', 'qt'],
+      ['فِي <a>ٱلْبَيْتِ</a>', 'fi<i>l</i>-bayti', 'dans la maison', 'cut'],
+      ['عَلَى <a>ٱلْأَرْضِ</a>', 'ʿala<i>l</i>-arḍi', 'sur la terre', 'cut'],
+      ['إِلَى <a>ٱلْمَسْجِدِ</a>', 'ila<i>l</i>-masjidi', 'vers la mosquée', 'cut'],
+      ['أَبُو <a>ٱلْوَلَدِ</a>', 'abou<i>l</i>-waladi', 'le père du garçon', 'cut'],
+      ['مِنَ <s>ٱلسَّمَاءِ</s>', 'mina<i>s</i>-samâʾi', 'du ciel'],
+      ['وَ<s>ٱلنَّهَارِ</s>', 'wa<i>n</i>-nahâri', 'et le jour'],
+      ['وَ<q>أَنْتَ</q>', 'wa <i>a</i>nta', 'et toi', 'qt'],
+      ['ذَهَبَ <s>ٱلطِّفْلُ</s>', 'dhahaba<i>ṭ</i>-ṭiflou', "l'enfant est parti"],
+      ['بِسْمِ ٱللَّهِ', 'bismi<i>llâ</i>hi', "au nom d'Allah"]
+    ]},
+    { t: '⭐⭐ Niveau 2 : trois mots', s: '10 groupes de 3 mots', g: 'g3', it: [
+      ['فِي <a>ٱلْبَيْتِ</a> <a>ٱلْكَبِيرِ</a>', 'fi<i>l</i>-bayti<i>l</i>-kabîri', 'dans la grande maison', 'cut'],
+      ['نَظَرَ إِلَى <s>ٱلسَّمَاءِ</s>', 'naẓara ila<i>s</i>-samâʾi', 'il a regardé le ciel', 'cut'],
+      ['خَرَجَ مِنَ <a>ٱلْمَسْجِدِ</a>', 'kharaja mina<i>l</i>-masjidi', 'il est sorti de la mosquée'],
+      ['شَرِبَ <a>ٱلْوَلَدُ</a> <a>ٱلْحَلِيبَ</a>', 'chariba<i>l</i>-waladou<i>l</i>-ḥalîba', 'le garçon a bu le lait'],
+      ['قَرَأَ <s>ٱلطَّالِبُ</s> <s>ٱلدَّرْسَ</s>', 'qaraʾa<i>ṭ</i>-ṭâlibou<i>d</i>-darsa', "l'élève a lu la leçon"],
+      ['أَكَلَ <s>ٱلضَّيْفُ</s> <s>ٱلتَّمْرَ</s>', 'akala<i>ḍ</i>-ḍayfou<i>t</i>-tamra', "l'invité a mangé les dattes"],
+      ['جَلَسَ عَلَى <a>ٱلْكُرْسِيِّ</a>', 'jalasa ʿala<i>l</i>-koursiyyi', "il s'est assis sur la chaise", 'cut'],
+      ['فِي <s>ٱللَّيْلِ</s> وَ<s>ٱلنَّهَارِ</s>', 'fi<i>l</i>-layli wa<i>n</i>-nahâri', 'la nuit et le jour', 'cut'],
+      ['يَا <q>أَيُّهَا</q> <s>ٱلنَّاسُ</s>', 'yâ <i>a</i>yyouha<i>n</i>-nâsou', 'ô vous les gens', 'qt'],
+      ['رَبِّ <s>ٱلسَّمَاوَاتِ</s> وَ<a>ٱلْأَرْضِ</a>', 'rabbi<i>s</i>-samâwâti wa<i>l</i>-arḍi', 'le Seigneur des cieux et de la terre']
+    ]},
+    { t: '⭐⭐⭐ Niveau 3 : de petites phrases', s: '8 phrases • je lis, puis je découvre le sens', g: 'g3', it: [
+      ['ذَهَبَ <s>ٱلرَّجُلُ</s> إِلَى <s>ٱلسُّوقِ</s>', 'dhahaba<i>r</i>-rajoulou ila<i>s</i>-soûq', "L'homme est allé au marché."],
+      ['<a>ٱلْكِتَابُ</a> عَلَى <a>ٱلْمَكْتَبِ</a>', 'al-kitâbou ʿala<i>l</i>-maktab', 'Le livre est sur le bureau.'],
+      ['<s>ٱلشَّمْسُ</s> فِي <s>ٱلسَّمَاءِ</s>', 'ach-chamsou fi<i>s</i>-samâʾ', 'Le soleil est dans le ciel.'],
+      ['دَخَلَ <s>ٱلطَّالِبُ</s> إِلَى <a>ٱلْفَصْلِ</a>', 'dakhala<i>ṭ</i>-ṭâlibou ila<i>l</i>-faṣl', "L'élève est entré dans la classe."],
+      ['نَزَلَ <a>ٱلْمَطَرُ</a> مِنَ <s>ٱلسَّمَاءِ</s>', 'nazala<i>l</i>-maṭarou mina<i>s</i>-samâʾ', 'La pluie est tombée du ciel.'],
+      ['قَرَأَ <a>ٱلْوَلَدُ</a> <a>ٱلْقُرْآنَ</a> فِي <a>ٱلْمَسْجِدِ</a>', 'qaraʾa<i>l</i>-waladou<i>l</i>-qourʾâna fi<i>l</i>-masjid', 'Le garçon a lu le Coran à la mosquée.'],
+      ['<a>ٱلْأُمُّ</a> فِي <a>ٱلْبَيْتِ</a> وَ<a>ٱلْأَبُ</a> فِي <a>ٱلْعَمَلِ</a>', 'al-oummou fi<i>l</i>-bayti wa<i>l</i>-abou fi<i>l</i>-ʿamal', 'La mère est à la maison et le père au travail.'],
+      ['يُحِبُّ ٱللَّهُ <s>ٱلصَّابِرِينَ</s>', 'youḥibbou<i>llâ</i>hou<i>ṣ</i>-ṣâbirîn', 'Allah aime les patients.']
+    ]},
+    { t: '🏆 Niveau 4 : mon premier petit texte', s: '4 phrases à la suite • je lis tout, puis je découvre le sens', g: 'g4', it: [
+      ['ذَهَبَ <a>ٱلْوَلَدُ</a> إِلَى <a>ٱلْمَسْجِدِ</a>.', 'dhahaba<i>l</i>-waladou ila<i>l</i>-masjid.', 'Le garçon est allé à la mosquée.'],
+      ['صَلَّى <s>ٱلظُّهْرَ</s> مَعَ <s>ٱلنَّاسِ</s>.', 'ṣalla<i>ẓ</i>-ẓouhra maʿa<i>n</i>-nâs.', 'Il a prié le Ẓouhr avec les gens.'],
+      ['ثُمَّ قَرَأَ <a>ٱلْقُرْآنَ</a>.', 'thoumma qaraʾa<i>l</i>-qourʾân.', 'Puis il a lu le Coran.'],
+      ['ثُمَّ رَجَعَ إِلَى <a>ٱلْبَيْتِ</a>.', 'thoumma rajaʿa ila<i>l</i>-bayt.', 'Puis il est rentré à la maison.']
+    ]}
+  ];
+
+  /* ===================== CONSTRUCTION ===================== */
+  const CLE = 'lecture-liaison';
+  let etat = {};
+  try { etat = JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) {}
+  const num = n => String(n).padStart(2, '0');
+  const couleurs = h => h.replace(/<a>/g, '<span class="al">').replace(/<s>/g, '<span class="as">').replace(/<q>/g, '<span class="qt">').replace(/<\/[asq]>/g, '</span>');
+  const brut = h => h.replace(/<[^>]+>/g, '');
+  const TAGS = { cut: '<span class="tag t-cut">✂️ prolongation qui tombe</span>', qt: '<span class="tag t-qt">✋ Hamza : pas de liaison</span>' };
+  let n = 0, total = 0;
+  document.getElementById('niveaux').innerHTML = NIVEAUX.map((N, k) => {
+    const items = N.it.map(x => { n++; total++; const id = num(n); const e = etat[id] || '';
+      return `<div class="it ${e ? 'vu ' + e : ''}" data-id="${id}" data-t="${brut(x[0])}">
+        <span class="n">${id}</span><span class="ar">${couleurs(x[0])}</span>
+        <div class="indice">👆 je lis, puis je touche</div>
+        <div class="rep"><div class="lu">🔊 ${x[1]}</div><div class="fr">${x[2]}</div>${x[3] ? TAGS[x[3]] : ''}
+          <div class="auto"><button data-v="ok">✅ J'ai bien lu</button><button data-v="re">🔁 À revoir</button></div></div></div>`; }).join('');
+    return `<section class="niveau" data-k="${k}"><div class="tete"><h2>${N.t}<small>${N.s}</small></h2><span class="sc"></span></div><div class="grille ${N.g}">${items}</div></section>`;
+  }).join('');
+
+  function maj() {
+    let tot = 0;
+    document.querySelectorAll('.niveau').forEach(s => {
+      const its = s.querySelectorAll('.it'), ok = s.querySelectorAll('.it.ok').length; tot += ok;
+      s.querySelector('.sc').textContent = `✅ ${ok} / ${its.length}${ok === its.length ? ' 🏆' : ''}`;
+    });
+    document.getElementById('total').textContent = `✅ ${tot} / ${total}`;
+  }
+  maj();
+
+  document.getElementById('niveaux').addEventListener('click', e => {
+    const it = e.target.closest('.it'); if (!it) return;
+    const b = e.target.closest('.auto button');
+    if (b) {
+      const v = b.dataset.v === 'ok' ? 'ok' : 'revoir';
+      it.classList.remove('ok', 'revoir'); it.classList.add(v); etat[it.dataset.id] = v;
+      try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (er) {}
+      maj(); return;
+    }
+    it.classList.add('vu');
+    speakArabic(it.dataset.t, it, it.dataset.id);
+  });
+
+  /* ===================== AUDIO =====================
+     1) Si l'enregistrement existe (audio/liaison/NN.mp3), on joue ta voix.
+     2) Sinon, synthèse vocale avec les paramètres de la séance 5. */
+  const DOSSIER_AUDIO = 'audio/liaison/';
+  const absents = {};
+  let lecteur = null;
+  let synth = window.speechSynthesis;
+  let arabicVoice = null;
+  function loadVoices() { if (!synth) return; arabicVoice = synth.getVoices().find(v => v.lang.startsWith('ar')) || null; }
+  if (synth) { if (speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = loadVoices; loadVoices(); }
+  function finLecture(element) { if (element) element.classList.remove('playing'); }
+  function syntheseVocale(text, element) {
+    if (!('speechSynthesis' in window)) { finLecture(element); return; }
+    synth.cancel();
+    let u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ar-SA'; u.rate = 0.85;
+    if (arabicVoice) u.voice = arabicVoice;
+    u.onend = u.onerror = () => finLecture(element);
+    synth.speak(u);
+  }
+  function speakArabic(text, element, id) {
+    document.querySelectorAll('.playing').forEach(c => c.classList.remove('playing'));
+    if (lecteur) { lecteur.pause(); lecteur = null; }
+    if (synth) synth.cancel();
+    if (element) element.classList.add('playing');
+    if (!id || absents[id]) { syntheseVocale(text, element); return; }
+    lecteur = new Audio(DOSSIER_AUDIO + id + '.mp3?v=1');  // changer le numéro (?v=2…) force le téléphone à recharger des audios mis à jour
+    lecteur.onended = () => finLecture(element);
+    lecteur.onerror = () => { absents[id] = true; syntheseVocale(text, element); };
+    const p = lecteur.play();
+    if (p && p.catch) p.catch(() => { if (!absents[id]) { absents[id] = true; syntheseVocale(text, element); } });
+  }
+</script>
+</body>
+</html>
