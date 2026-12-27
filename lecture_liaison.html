@@ -39,7 +39,14 @@
     .it .n { position: absolute; top: 4px; left: 8px; font-size: 9.5px; color: #cbd5e1; font-weight: 700; }
     .it .ar { display: block; font-size: 30px; line-height: 1.75; }
     .g4 .it .ar { font-size: 28px; line-height: 2; }
-    .it .al { color: var(--bleu); } .it .as { color: var(--orange); } .it .qt { color: #7c3aed; }
+    .it .qt { color: #7c3aed; }
+    /* L'article : Alif et Lâm oubliés en gris clair, Lâm prononcé en bleu, lettre solaire en orange */
+    .it .muet { color: #cbd5e1; }
+    .it .lamon { color: var(--bleu); }
+    .it .sol { color: var(--orange); }
+    .legende { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; font-size: 12.5px; font-weight: 700; }
+    .legende span { background: #fff; color: #0f172a; border-radius: 9999px; padding: 2px 10px; }
+    .legende .ar { font-size: 17px; }
     .it .indice { font-size: 12px; color: #94a3b8; font-weight: 700; }
     .it .rep { display: none; }
     .it.vu .indice { display: none; }
@@ -70,6 +77,7 @@
       <div><b>2. ✂️ La prolongation tombe</b>devant ٱلْ : <span class="ar">فِي ٱلْبَيْتِ</span> « fi<b style="display:inline">l</b>-bayt », pas « fî al-bayt ».</div>
       <div><b>3. ✋ Hamza visible = pas de liaison</b><span class="ar">قَالَ أَحْمَدُ</span> « qâla <b style="display:inline">a</b>ḥmad » : je dis bien le « a ».</div>
     </div>
+    <div class="legende"><span><span class="ar" style="color:#94a3b8">ٱ</span> gris = je ne le prononce pas</span><span><span class="ar" style="color:#1d4ed8">لْ</span> bleu = Lâm prononcé 🌙</span><span><span class="ar" style="color:#ea580c">شّ</span> orange = lettre solaire ☀️</span></div>
     <div class="consigne">🎯 Le défi : je lis <b>seul, à voix haute</b>. Ensuite je touche pour <b>écouter</b> et voir la bonne lecture. Puis je dis honnêtement : ✅ j'ai bien lu, ou 🔁 à revoir.</div>
   </div>
 
@@ -136,7 +144,27 @@
   let etat = {};
   try { etat = JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) {}
   const num = n => String(n).padStart(2, '0');
-  const couleurs = h => h.replace(/<a>/g, '<span class="al">').replace(/<s>/g, '<span class="as">').replace(/<q>/g, '<span class="qt">').replace(/<\/[asq]>/g, '</span>');
+  // Couleurs automatiques de l'article ٱلْ :
+  //  - le Alif ٱ est gris (oublié) s'il y a quelque chose devant ; noir s'il commence la phrase ;
+  //  - Lâm avec Soukoûn ➜ bleu (prononcé) ; sinon (solaire) ➜ Lâm gris et lettre solaire en orange.
+  const MARQUES = /[\u064B-\u0652\u0670]/;
+  function couleurs(h) {
+    const t = h.replace(/<\/?[as]>/g, '');
+    let out = '', i = 0;
+    while (i < t.length) {
+      if (t[i] === 'ٱ' && t[i + 1] === 'ل') {
+        const debut = t.slice(0, i).replace(/<[^>]+>/g, '').trim() === '';
+        out += debut ? 'ٱ' : '<span class="muet">ٱ</span>';
+        let j = i + 2;
+        if (t[j] === 'ْ') { out += '<span class="lamon">لْ</span>'; i = j + 1; continue; }
+        out += '<span class="muet">ل</span>';
+        let k = j + 1; while (k < t.length && MARQUES.test(t[k])) k++;
+        out += '<span class="sol">' + t.slice(j, k) + '</span>'; i = k; continue;
+      }
+      out += t[i]; i++;
+    }
+    return out.replace(/<q>/g, '<span class="qt">').replace(/<\/q>/g, '</span>');
+  }
   const brut = h => h.replace(/<[^>]+>/g, '');
   const TAGS = { cut: '<span class="tag t-cut">✂️ prolongation qui tombe</span>', qt: '<span class="tag t-qt">✋ Hamza : pas de liaison</span>' };
   let n = 0, total = 0;
